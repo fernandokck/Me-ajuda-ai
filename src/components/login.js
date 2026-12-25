@@ -7,6 +7,9 @@ import { icon } from '../utils/icon.js';
 import { showToast } from './toast.js';
 import { onOldHost } from '../services/migration.js';
 
+// Needs an own domain with SMTP set up in Supabase before anyone outside the team gets the e-mail
+const EMAIL_LOGIN_ENABLED = false;
+
 export function renderLogin(container, onLoginSuccess) {
   container.innerHTML = `
     <div id="login-screen">
@@ -26,6 +29,7 @@ export function renderLogin(container, onLoginSuccess) {
           Continuar com Google
         </button>
         
+        ${EMAIL_LOGIN_ENABLED ? `
         <div class="divider">ou entre com e-mail</div>
         
         <form id="email-login-form">
@@ -37,7 +41,7 @@ export function renderLogin(container, onLoginSuccess) {
             Receber link de acesso
           </button>
           <p id="email-login-status" class="login-note" role="status" hidden></p>
-        </form>
+        </form>` : ''}
         
         <p class="login-note">
           ${onOldHost()
@@ -69,7 +73,7 @@ export function renderLogin(container, onLoginSuccess) {
 
   // Bind Email login
   const form = container.querySelector('#email-login-form');
-  form.addEventListener('submit', async (e) => {
+  form?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const emailInput = container.querySelector('#login-email');
     const submitBtn = form.querySelector('button[type="submit"]');

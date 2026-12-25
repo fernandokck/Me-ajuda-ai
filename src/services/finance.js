@@ -184,30 +184,59 @@ export function monthsBetween(a, b) {
   return res;
 }
 
+const LEGACY_SYNC_END = '2026-12-25';
+
+function txSignature(t) {
+  const desc = (t.desc || '').trim().toLowerCase().replace(' (recorrente)', '');
+  return `${t.data}_${desc}_${(Number(t.valor) || 0).toFixed(2)}_${t.tipo}`;
+}
+
 export const finance = {
+  /**
+   * Two equal purchases on the same day are two real records. Only these count as repeated:
+   * the same id, the same occurrence of a recurring rule, and copies uploaded twice by the
+   * old sync (cloud rows created before LEGACY_SYNC_END).
+   */
   deduplicateTransactions(list) {
     if (!Array.isArray(list)) return { unique: [], duplicateIds: [] };
-    const seenSigs = new Set();
-    const seenIds = new Set();
+    const seen = new Set();
     const unique = [];
     const duplicateIds = [];
 
     for (const t of list) {
       if (!t) continue;
-      const idStr = String(t.id);
-      const cleanDesc = (t.desc || t.descricao || '').trim().toLowerCase().replace(' (recorrente)', '');
-      const numVal = Number(t.valor) || 0;
-      const sig = `${t.data}_${cleanDesc}_${numVal.toFixed(2)}_${t.tipo}`;
+      const keys = [`id_${t.id}`];
+      if (t.recorrenteId) keys.push(`rec_${t.recorrenteId}_${txSignature(t)}`);
+      if (t.criadoEm && t.criadoEm < LEGACY_SYNC_END) keys.push(`old_${txSignature(t)}`);
 
-      if (!seenIds.has(idStr) && !seenSigs.has(sig)) {
-        seenIds.add(idStr);
-        seenSigs.add(sig);
-        unique.push(t);
+      if (keys.some((k) => seen.has(k))) {
+        duplicateIds.push(String(t.id));
       } else {
-        duplicateIds.push(idStr);
+        keys.forEach((k) => seen.add(k));
+        unique.push(t);
       }
     }
     return { unique, duplicateIds };
+  },
+
+  /**
+   * Local records missing from the cloud. A record may be there under another id (old app
+   * versions), so each cloud row unknown to this device accounts for one equal local record.
+   */
+  findLocalOnly(local, cloud) {
+    const cloudIds = new Set(cloud.map((c) => String(c.id)));
+    const localIds = new Set(local.map((l) => String(l.id)));
+    const spare = new Map();
+    for (const c of cloud) {
+      if (!localIds.has(String(c.id))) spare.set(txSignature(c), (spare.get(txSignature(c)) || 0) + 1);
+    }
+    return local.filter((l) => {
+      if (cloudIds.has(String(l.id))) return false;
+      const sig = txSignature(l);
+      const left = spare.get(sig) || 0;
+      if (left > 0) spare.set(sig, left - 1);
+      return left === 0;
+    });
   },
 
   getTransactions(userEmail) {
@@ -264,7 +293,8 @@ export const finance = {
           desc: t.descricao || t.desc || '',
           valor: Number(t.valor),
           moeda: t.moeda || 'BRL',
-          recorrenteId: t.recorrente_id ? String(t.recorrente_id) : null
+          recorrenteId: t.recorrente_id ? String(t.recorrente_id) : null,
+          criadoEm: t.created_at || ''
         }));
 
         // Deduplicate cloud transactions and clean duplicate IDs from Supabase
@@ -276,20 +306,9 @@ export const finance = {
           }
         }
 
-        // Check local transactions that are genuinely not in cloud
-        const cloudSigs = new Set(cloudUnique.map((c) => {
-          const cleanDesc = (c.desc || '').trim().toLowerCase().replace(' (recorrente)', '');
-          const numVal = Number(c.valor) || 0;
-          return `${c.data}_${cleanDesc}_${numVal.toFixed(2)}_${c.tipo}`;
-        }));
-        const cloudIds = new Set(cloudUnique.map((c) => String(c.id)));
+        cloudUnique.forEach((c) => delete c.criadoEm);
 
-        const localOnly = localTx.filter((lt) => {
-          const cleanDesc = (lt.desc || '').trim().toLowerCase().replace(' (recorrente)', '');
-          const numVal = Number(lt.valor) || 0;
-          const sig = `${lt.data}_${cleanDesc}_${numVal.toFixed(2)}_${lt.tipo}`;
-          return !cloudIds.has(String(lt.id)) && !cloudSigs.has(sig);
-        });
+        const localOnly = this.findLocalOnly(localTx, cloudUnique);
 
         // Push local-only transactions to Supabase
         if (localOnly.length > 0) {

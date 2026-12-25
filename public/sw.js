@@ -1,4 +1,4 @@
-const CACHE_NAME = 'me-ajuda-ai-v4';
+const CACHE_NAME = 'me-ajuda-ai-v5';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
