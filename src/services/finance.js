@@ -6,6 +6,7 @@
 
 import { storage } from './storage.js';
 import { supabase, isSupabaseConfigured } from './supabase.js';
+import { deletions } from './deletions.js';
 
 export const CATEGORIES = {
   gasto: [
@@ -271,6 +272,10 @@ export const finance = {
     try {
       console.log(`[Finance Sync] Sincronizando dados na nuvem para ${cleanEmail}...`);
 
+      await deletions.flush(cleanEmail, 'transactions');
+      await deletions.flush(cleanEmail, 'recurring_rules');
+      await deletions.syncSkipped(cleanEmail);
+
       // 1. Sync Transactions from Supabase for this user
       const { data: cloudTx, error: errTx } = await supabase
         .from('transactions')
@@ -285,7 +290,7 @@ export const finance = {
       const localTx = this.getTransactions(cleanEmail);
 
       if (!errTx && cloudTx) {
-        const cloudMapped = cloudTx.map((t) => ({
+        const cloudMapped = deletions.withoutPending(cleanEmail, 'transactions', cloudTx).map((t) => ({
           id: String(t.id),
           tipo: t.tipo,
           subcategoria: t.subcategoria || '',
@@ -308,7 +313,11 @@ export const finance = {
 
         cloudUnique.forEach((c) => delete c.criadoEm);
 
-        const localOnly = this.findLocalOnly(localTx, cloudUnique);
+        const localOnly = await deletions.withoutDeleted(
+          cleanEmail,
+          'transactions',
+          this.findLocalOnly(localTx, cloudUnique)
+        );
 
         // Push local-only transactions to Supabase
         if (localOnly.length > 0) {
@@ -348,7 +357,7 @@ export const finance = {
       const localRec = this.getRecurring(cleanEmail);
 
       if (!errRec && cloudRec) {
-        const mappedRec = cloudRec.map((r) => ({
+        const mappedRec = deletions.withoutPending(cleanEmail, 'recurring_rules', cloudRec).map((r) => ({
           id: String(r.id),
           tipo: r.tipo,
           subcategoria: r.subcategoria || '',
@@ -382,10 +391,10 @@ export const finance = {
         const cloudRecSigs = new Set(uniqueRec.map((c) => `${(c.desc || '').trim().toLowerCase()}_${Number(c.valor).toFixed(2)}_${c.diaVencimento}_${c.tipo}`));
         const cloudRecIds = new Set(uniqueRec.map((c) => String(c.id)));
 
-        const localRecOnly = localRec.filter((lr) => {
+        const localRecOnly = await deletions.withoutDeleted(cleanEmail, 'recurring_rules', localRec.filter((lr) => {
           const sig = `${(lr.desc || '').trim().toLowerCase()}_${Number(lr.valor).toFixed(2)}_${lr.diaVencimento}_${lr.tipo}`;
           return !cloudRecIds.has(String(lr.id)) && !cloudRecSigs.has(sig);
-        });
+        }));
 
         if (localRecOnly.length > 0) {
           console.log(`[Finance Sync] Enviando ${localRecOnly.length} regras recorrentes locais para a nuvem...`);
@@ -438,6 +447,7 @@ export const finance = {
         });
 
         if (!existingTx) {
+          if (deletions.isSkipped(cleanEmail, r.id, ym)) return;
           const newTx = {
             id: generateUUID(),
             tipo: r.tipo,
@@ -606,14 +616,13 @@ export const finance = {
     const cleanEmail = (userEmail || '').trim().toLowerCase();
     const strId = String(id);
     const numericId = isNaN(id) ? id : Number(id);
-    const list = this.getTransactions(cleanEmail).filter((t) => String(t.id) !== strId && t.id !== numericId);
+    const before = this.getTransactions(cleanEmail);
+    const removed = before.find((t) => String(t.id) === strId);
+    if (removed?.recorrenteId) deletions.skipOccurrence(cleanEmail, removed.recorrenteId, monthKey(removed.data));
+    const list = before.filter((t) => String(t.id) !== strId && t.id !== numericId);
     this.setTransactions(cleanEmail, list);
 
-    if (isSupabaseConfigured && supabase) {
-      supabase.from('transactions').delete().eq('id', strId).eq('user_email', cleanEmail).then(({ error }) => {
-        if (error) console.warn('[Transaction Delete] Erro Supabase:', error);
-      }).catch((e) => console.warn('[Transaction Delete] Exceção:', e));
-    }
+    deletions.remove(cleanEmail, 'transactions', strId);
     return list;
   },
 
@@ -668,11 +677,7 @@ export const finance = {
     const list = this.getRecurring(cleanEmail).filter((r) => String(r.id) !== strId && r.id !== numericId);
     this.setRecurring(cleanEmail, list);
 
-    if (isSupabaseConfigured && supabase) {
-      supabase.from('recurring_rules').delete().eq('id', strId).eq('user_email', cleanEmail).then(({ error }) => {
-        if (error) console.warn('[Recurring Delete] Erro Supabase:', error);
-      }).catch((e) => console.warn('[Recurring Delete] Exceção:', e));
-    }
+    deletions.remove(cleanEmail, 'recurring_rules', strId);
     return list;
   },
 

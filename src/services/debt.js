@@ -6,6 +6,7 @@
 
 import { storage } from './storage.js';
 import { supabase, isSupabaseConfigured } from './supabase.js';
+import { deletions } from './deletions.js';
 import { finance, todayKey } from './finance.js';
 
 export const DEBT_CATEGORIES = [
@@ -174,13 +175,7 @@ export const debtService = {
     const list = this.getDebts(cleanEmail).filter((d) => String(d.id) !== String(id));
     this.saveDebts(cleanEmail, list);
 
-    if (isSupabaseConfigured) {
-      try {
-        await supabase.from('debts').delete().eq('id', String(id)).eq('user_email', cleanEmail);
-      } catch (e) {
-        console.warn('[Debt Cloud] Erro ao deletar dívida no Supabase:', e);
-      }
-    }
+    await deletions.remove(cleanEmail, 'debts', id);
 
     return true;
   },
@@ -353,6 +348,7 @@ export const debtService = {
     const cleanEmail = user.email.trim().toLowerCase();
 
     try {
+      await deletions.flush(cleanEmail, 'debts');
       const { data, error } = await supabase
         .from('debts')
         .select('*')
@@ -366,7 +362,7 @@ export const debtService = {
       const localDebts = this.getDebts(cleanEmail);
 
       if (data && Array.isArray(data)) {
-        const cloudDebts = data.map((d) =>
+        const cloudDebts = deletions.withoutPending(cleanEmail, 'debts', data).map((d) =>
           normalizeDebt({
             id: String(d.id),
             nome: d.nome,
@@ -387,7 +383,11 @@ export const debtService = {
         );
 
         const cloudIds = new Set(cloudDebts.map((c) => String(c.id)));
-        const localOnly = localDebts.filter((l) => !cloudIds.has(String(l.id)));
+        const localOnly = await deletions.withoutDeleted(
+          cleanEmail,
+          'debts',
+          localDebts.filter((l) => !cloudIds.has(String(l.id)))
+        );
 
         if (localOnly.length > 0) {
           for (const item of localOnly) {

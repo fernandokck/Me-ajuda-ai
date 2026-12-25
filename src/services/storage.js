@@ -61,6 +61,7 @@ export const storage = {
       if (Array.isArray(data.carteira)) this.set('wallets_' + cleanEmail, data.carteira);
       if (data.budgets) this.set('budgets_' + cleanEmail, data.budgets);
       if (Array.isArray(data.dividas)) this.set('debts_' + cleanEmail, data.dividas);
+      this.set('restored_' + cleanEmail, ['transactions', 'recurring_rules', 'wallets', 'debts']);
       return { success: true, count: (data.transacoes?.length || 0) + (data.carteira?.length || 0) + (data.dividas?.length || 0) };
     } catch (e) {
       console.error('Import data error:', e);

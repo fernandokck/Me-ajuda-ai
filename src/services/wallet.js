@@ -6,6 +6,7 @@
 
 import { storage } from './storage.js';
 import { supabase, isSupabaseConfigured } from './supabase.js';
+import { deletions } from './deletions.js';
 import { cryptoService, SUPPORTED_CRYPTOS } from './crypto.js';
 
 export const CURRENCY_SYMBOLS = {
@@ -142,6 +143,7 @@ export const walletService = {
     const cleanEmail = (user.email || '').trim().toLowerCase();
     try {
       console.log(`[Wallet Sync] Sincronizando carteira para ${cleanEmail}...`);
+      await deletions.flush(cleanEmail, 'wallets');
       const { data, error } = await supabase
         .from('wallets')
         .select('*')
@@ -155,7 +157,7 @@ export const walletService = {
       const localWallets = this.getWallets(cleanEmail);
 
       if (!error && data) {
-        const mapped = data.map((w) => {
+        const mapped = deletions.withoutPending(cleanEmail, 'wallets', data).map((w) => {
           // Parse crypto metadata if stored in obs or separate columns
           let cryptoSymbol = w.crypto_symbol || null;
           let cryptoQty = w.crypto_qty ? Number(w.crypto_qty) : null;
@@ -194,10 +196,10 @@ export const walletService = {
         const cloudSigs = new Set(cloudUnique.map((c) => `${(c.nome || '').trim().toLowerCase()}_${c.moeda || 'BRL'}_${c.tipo || 'conta'}_${c.cryptoSymbol || ''}`));
         const cloudIds = new Set(cloudUnique.map((c) => String(c.id)));
 
-        const localOnly = localWallets.filter((lw) => {
+        const localOnly = await deletions.withoutDeleted(cleanEmail, 'wallets', localWallets.filter((lw) => {
           const sig = `${(lw.nome || '').trim().toLowerCase()}_${lw.moeda || 'BRL'}_${lw.tipo || 'conta'}_${lw.cryptoSymbol || ''}`;
           return !cloudIds.has(String(lw.id)) && !cloudSigs.has(sig);
-        });
+        }));
 
         if (localOnly.length > 0) {
           console.log(`[Wallet Sync] Enviando ${localOnly.length} carteiras locais para a nuvem...`);
@@ -369,11 +371,7 @@ export const walletService = {
     const list = this.getWallets(cleanEmail).filter((w) => String(w.id) !== strId);
     this.saveWallets(cleanEmail, list);
 
-    if (isSupabaseConfigured && supabase) {
-      supabase.from('wallets').delete().eq('id', strId).eq('user_email', cleanEmail).then(({ error }) => {
-        if (error) console.warn('[Wallet Delete] Erro Supabase:', error);
-      }).catch((e) => console.warn('[Wallet Delete] Exceção:', e));
-    }
+    deletions.remove(cleanEmail, 'wallets', strId);
 
     return list;
   },
