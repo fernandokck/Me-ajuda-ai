@@ -391,7 +391,7 @@ export const debtService = {
 
         if (localOnly.length > 0) {
           for (const item of localOnly) {
-            await supabase.from('debts').insert({
+            const { error: insertError } = await supabase.from('debts').insert({
               id: String(item.id),
               user_email: cleanEmail,
               nome: item.nome,
@@ -406,7 +406,8 @@ export const debtService = {
               data_inicio: item.dataInicio,
               observacoes: item.observacoes,
               historico: item.historico
-            }).catch(() => {});
+            });
+            if (insertError) console.warn('[Debt Cloud Sync] Erro ao enviar dívida:', insertError);
           }
         }
 
