@@ -1,5 +1,6 @@
+import { icon, catIcon } from '../utils/icon.js';
 import { budgetService } from '../services/budget.js';
-import { CATEGORIES, fmtBRL, getCategoryIcon } from '../services/finance.js';
+import { CATEGORIES, fmtBRL } from '../services/finance.js';
 import { subscriptionService } from '../services/subscription.js';
 import { openUpgradeModal } from './upgradeModal.js';
 import { showToast } from './toast.js';
@@ -25,8 +26,8 @@ export function openAddBudgetModal(userEmail, defaultCategory = '', onSaved) {
   modal.innerHTML = `
     <div class="profile-modal-card" style="max-width: 400px; padding: 24px 20px;">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-        <h3 style="font-size: 17px; font-weight: 800; margin: 0;">🎯 Definir Meta de Gasto</h3>
-        <button class="badge-modal-close" id="btn-close-bm" style="position: static;">✕</button>
+        <h3 style="font-size: 17px; font-weight: 600; margin: 0;">Definir Meta de Gasto</h3>
+        <button class="badge-modal-close" id="btn-close-bm" style="position: static;">${icon('x', 18)}</button>
       </div>
 
       <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 16px; line-height: 1.4;">
@@ -41,7 +42,7 @@ export function openAddBudgetModal(userEmail, defaultCategory = '', onSaved) {
               .map(
                 (c) => `
               <option value="${c}" ${c === initialCategory ? 'selected' : ''}>
-                ${getCategoryIcon(c)} ${c} ${currentBudgets[c] ? `(Atual: ${fmtBRL(currentBudgets[c])})` : ''}
+                ${catIcon(c)} ${c} ${currentBudgets[c] ? `(Atual: ${fmtBRL(currentBudgets[c])})` : ''}
               </option>
             `
               )

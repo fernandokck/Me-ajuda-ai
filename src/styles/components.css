@@ -58,7 +58,7 @@
 .btn-xs {
   padding: 4px 10px;
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   border-radius: var(--radius-sm);
 }
 
@@ -102,7 +102,7 @@
 
 .card h3 {
   font-size: 15px;
-  font-weight: 800;
+  font-weight: 600;
   color: var(--text-main);
   letter-spacing: -0.01em;
 }
@@ -117,11 +117,9 @@
 .field label, .form-field-wrapper label {
   display: block;
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-muted);
   margin-bottom: 5px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
 }
 
 .form-field-wrapper {
@@ -222,17 +220,15 @@
 
 .kpi span.kpi-title {
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-muted);
   display: block;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
 }
 
 .kpi strong {
   display: block;
   font-size: 18px;
-  font-weight: 800;
+  font-weight: 600;
   margin-top: 4px;
   letter-spacing: -0.02em;
 }
@@ -274,10 +270,8 @@
 .health-badge {
   padding: 4px 10px;
   border-radius: var(--radius-full);
-  font-weight: 800;
+  font-weight: 600;
   font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
   color: #ffffff;
 }
 
@@ -320,7 +314,7 @@
 
 .compact-budget-cta {
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--brand);
   display: flex;
   align-items: center;
@@ -342,16 +336,14 @@
 
 .metas-hero-kicker {
   font-size: 10.5px;
-  font-weight: 800;
-  text-transform: uppercase;
+  font-weight: 600;
   color: var(--text-muted);
-  letter-spacing: 0.06em;
   display: block;
 }
 
 .metas-hero-title {
   font-size: 16px;
-  font-weight: 800;
+  font-weight: 600;
   margin: 0 0 6px;
   letter-spacing: -0.01em;
   color: var(--text-main);
@@ -374,14 +366,14 @@
 
 .metas-hero-spent {
   font-size: 26px;
-  font-weight: 900;
+  font-weight: 600;
   letter-spacing: -0.02em;
   line-height: 1;
 }
 
 .metas-hero-limit {
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-muted);
 }
 
@@ -454,7 +446,7 @@
 
 .budget-status-pill {
   font-size: 10.5px;
-  font-weight: 800;
+  font-weight: 600;
   padding: 2px 7px;
   border-radius: var(--radius-full);
   white-space: nowrap;
@@ -479,9 +471,7 @@
   padding: 3px 7px;
   border-radius: 6px;
   font-size: 10.5px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
+  font-weight: 600;
   white-space: nowrap;
 }
 
@@ -508,10 +498,8 @@
 .dash-table th {
   text-align: left;
   color: var(--text-muted);
-  font-weight: 700;
+  font-weight: 600;
   font-size: 10.5px;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
   padding: 8px 6px;
   border-bottom: 1.5px solid var(--border);
 }
@@ -710,7 +698,7 @@
 
 .dock-tab-btn .dock-tab-label {
   font-size: 10px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.01em;
   white-space: nowrap;
   overflow: hidden;
@@ -829,8 +817,7 @@
 .badge-modal-tag {
   display: inline-block;
   font-size: 10.5px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
+  font-weight: 600;
   color: var(--brand);
   background: var(--brand-light);
   padding: 4px 10px;
@@ -840,7 +827,7 @@
 
 .badge-modal-title {
   font-size: 20px;
-  font-weight: 800;
+  font-weight: 600;
   margin-bottom: 6px;
   letter-spacing: -0.01em;
 }
@@ -862,7 +849,7 @@
   flex: 1;
   padding: 8px 6px;
   border-radius: var(--radius-sm);
-  font-weight: 700;
+  font-weight: 600;
   font-size: 11.5px;
   border: 1px solid var(--border);
   background: var(--surface);
@@ -962,9 +949,8 @@
 .score-tier-badge {
   padding: 5px 12px;
   border-radius: var(--radius-full);
-  font-weight: 800;
+  font-weight: 600;
   font-size: 12px;
-  letter-spacing: 0.02em;
 }
 
 .score-number-display {
@@ -973,14 +959,14 @@
 
 .score-big-val {
   font-size: 44px;
-  font-weight: 900;
+  font-weight: 600;
   letter-spacing: -0.03em;
   line-height: 1;
 }
 
 .score-max-val {
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-muted);
   margin-left: 6px;
 }
@@ -1004,7 +990,7 @@
   display: flex;
   justify-content: space-between;
   font-size: 10.5px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-muted);
   max-width: 480px;
   margin: 0 auto 14px;
@@ -1095,7 +1081,7 @@
   border: none;
   color: var(--brand);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
   padding: 4px 8px;
   border-radius: var(--radius-sm);
@@ -1127,7 +1113,7 @@
   align-items: center;
   gap: 3px;
   font-size: 10px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--brand);
   background: var(--brand-light);
   padding: 1px 6px;
@@ -1172,15 +1158,13 @@
 
 .full-view-kicker {
   font-size: 10.5px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
+  font-weight: 600;
   color: var(--brand);
-  text-transform: uppercase;
 }
 
 .full-view-title {
   font-size: 18px;
-  font-weight: 800;
+  font-weight: 600;
   color: var(--text-main);
   margin: 2px 0 0;
   letter-spacing: -0.01em;
@@ -1204,14 +1188,13 @@
 
 .full-view-kpi-item .lbl {
   font-size: 10px;
-  font-weight: 700;
-  text-transform: uppercase;
+  font-weight: 600;
   color: var(--text-muted);
 }
 
 .full-view-kpi-item strong {
   font-size: 13.5px;
-  font-weight: 800;
+  font-weight: 600;
   margin-top: 1px;
 }
 
@@ -1307,7 +1290,7 @@
 
 .full-view-summary-val {
   font-size: 14px;
-  font-weight: 800;
+  font-weight: 600;
   white-space: nowrap;
 }
 
@@ -1318,7 +1301,7 @@
   background: var(--surface);
   color: var(--text-muted);
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -1428,7 +1411,7 @@
 
 .full-rec-val {
   font-size: 14.5px;
-  font-weight: 800;
+  font-weight: 600;
   color: var(--text-main);
 }
 
@@ -1463,7 +1446,7 @@
 
 .hist-month-select {
   padding: 8px 10px;
-  font-weight: 700;
+  font-weight: 600;
   font-size: 13px;
 }
 
@@ -1482,7 +1465,7 @@
   background: var(--surface);
   color: var(--text-muted);
   font-size: 11.5px;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
   transition: all 0.2s ease;
@@ -1526,10 +1509,8 @@
 
 .hist-kpi-title {
   font-size: 11px;
-  font-weight: 800;
-  text-transform: uppercase;
+  font-weight: 600;
   color: var(--text-muted);
-  letter-spacing: 0.04em;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1537,7 +1518,7 @@
 
 .hist-delta-pill {
   font-size: 10px;
-  font-weight: 800;
+  font-weight: 600;
   padding: 2px 7px;
   border-radius: var(--radius-full);
   white-space: nowrap;
@@ -1564,7 +1545,7 @@
 
 .hist-kpi-val {
   font-size: 20px;
-  font-weight: 900;
+  font-weight: 600;
   letter-spacing: -0.02em;
   margin: 2px 0 4px;
 }
@@ -1583,7 +1564,7 @@
   background: var(--green-bg);
   color: var(--green-text);
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 600;
   white-space: nowrap;
 }
 
@@ -1593,7 +1574,7 @@
   background: var(--red-bg);
   color: var(--red-text);
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 600;
   white-space: nowrap;
 }
 
@@ -1649,30 +1630,28 @@
 .hist-tag-eliminated {
   display: block;
   font-size: 10px;
-  font-weight: 800;
+  font-weight: 600;
   color: var(--green);
-  text-transform: uppercase;
 }
 
 .hist-tag-reduced {
   display: block;
   font-size: 10.5px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--green);
 }
 
 .hist-tag-new {
   display: block;
   font-size: 10px;
-  font-weight: 800;
+  font-weight: 600;
   color: var(--red);
-  text-transform: uppercase;
 }
 
 .hist-tag-increased {
   display: block;
   font-size: 10.5px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--red);
 }
 
@@ -1710,7 +1689,7 @@
 
 .hist-cat-pill {
   font-size: 10.5px;
-  font-weight: 800;
+  font-weight: 600;
   padding: 2px 7px;
   border-radius: var(--radius-full);
   white-space: nowrap;
@@ -1731,7 +1710,7 @@
 
 .hist-bar-lbl {
   width: 60px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-muted);
   white-space: nowrap;
 }
@@ -1762,7 +1741,7 @@
 .hist-bar-val {
   width: 75px;
   text-align: right;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-main);
   white-space: nowrap;
 }
@@ -1798,7 +1777,7 @@
 
 .profile-row-val {
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-main);
   text-align: right;
   word-break: break-word;
@@ -1833,10 +1812,8 @@
 
 .wallet-kpi-lbl {
   font-size: 10.5px;
-  font-weight: 700;
-  text-transform: uppercase;
+  font-weight: 600;
   color: var(--text-muted);
-  letter-spacing: 0.03em;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1844,7 +1821,7 @@
 
 .wallet-kpi-val {
   font-size: 17px;
-  font-weight: 900;
+  font-weight: 600;
   margin-top: 3px;
   letter-spacing: -0.01em;
   line-height: 1.2;
@@ -1907,7 +1884,7 @@
 
 .wallet-currency-pill {
   font-size: 10.5px;
-  font-weight: 800;
+  font-weight: 600;
   padding: 3px 8px;
   border-radius: var(--radius-full);
   background: var(--green-bg);
@@ -1936,7 +1913,7 @@
 
 .wallet-balance-val {
   font-size: 18px;
-  font-weight: 900;
+  font-weight: 600;
   color: var(--text-main);
   letter-spacing: -0.02em;
 }
@@ -2020,7 +1997,7 @@
 
 .crypto-change-pill {
   font-size: 10.5px;
-  font-weight: 800;
+  font-weight: 600;
   padding: 2px 6px;
   border-radius: var(--radius-full);
   display: inline-flex;
@@ -2042,7 +2019,7 @@
 
 .crypto-tag-pill {
   font-size: 10.5px;
-  font-weight: 800;
+  font-weight: 600;
   padding: 2px 7px;
   border-radius: var(--radius-full);
   background: rgba(245, 158, 11, 0.12);
@@ -2097,7 +2074,7 @@
   align-items: center;
   gap: 4px;
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   white-space: nowrap;
   background: var(--surface);
   border: 1px solid var(--border);
@@ -2166,7 +2143,7 @@
 
 .report-action-title {
   font-size: 16px;
-  font-weight: 800;
+  font-weight: 600;
   color: var(--text-main);
   margin: 0;
 }
@@ -2221,7 +2198,7 @@
 
 .report-brand-title {
   font-size: 24px;
-  font-weight: 900;
+  font-weight: 600;
   color: var(--text-main);
   letter-spacing: -0.03em;
   margin: 0;
@@ -2257,7 +2234,7 @@
 
 .report-meta-val {
   color: var(--text-main);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 /* User Identity Strip in Report */
@@ -2289,7 +2266,7 @@
   align-items: center;
   justify-content: center;
   font-size: 22px;
-  font-weight: 800;
+  font-weight: 600;
   border: 2px solid #ffffff;
   box-shadow: 0 4px 10px rgba(59, 91, 253, 0.3);
   overflow: hidden;
@@ -2298,7 +2275,7 @@
 
 .report-user-name {
   font-size: 18px;
-  font-weight: 800;
+  font-weight: 600;
   color: var(--text-main);
 }
 
@@ -2330,15 +2307,13 @@
 
 .report-badge-tag {
   font-size: 10px;
-  font-weight: 700;
-  text-transform: uppercase;
+  font-weight: 600;
   color: var(--text-muted);
-  letter-spacing: 0.04em;
 }
 
 .report-badge-name {
   font-size: 13px;
-  font-weight: 800;
+  font-weight: 600;
 }
 
 /* Sections */
@@ -2359,17 +2334,15 @@
 
 .report-section-title {
   font-size: 16px;
-  font-weight: 800;
+  font-weight: 600;
   color: var(--text-main);
   margin: 0;
 }
 
 .report-section-kicker {
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
 }
 
 /* KPI Grid */
@@ -2406,14 +2379,13 @@
 
 .report-kpi-lbl {
   font-size: 11.5px;
-  font-weight: 700;
-  text-transform: uppercase;
+  font-weight: 600;
   color: var(--text-muted);
 }
 
 .report-kpi-val {
   font-size: 24px;
-  font-weight: 900;
+  font-weight: 600;
   margin: 6px 0 3px;
   color: var(--text-main);
   letter-spacing: -0.02em;
@@ -2454,19 +2426,19 @@
 
 .report-dual-title {
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-muted);
 }
 
 .report-dual-badge {
   font-size: 11.5px;
-  font-weight: 800;
+  font-weight: 600;
   color: var(--brand);
 }
 
 .report-dual-val {
   font-size: 22px;
-  font-weight: 900;
+  font-weight: 600;
   color: var(--text-main);
   margin-bottom: 6px;
 }
@@ -2526,7 +2498,7 @@
 
 .report-chart-title {
   font-size: 13.5px;
-  font-weight: 800;
+  font-weight: 600;
   color: var(--text-main);
 }
 
@@ -2591,10 +2563,8 @@
   background: var(--surface-hover);
   padding: 10px 14px;
   font-size: 11px;
-  font-weight: 800;
-  text-transform: uppercase;
+  font-weight: 600;
   color: var(--text-muted);
-  letter-spacing: 0.04em;
   border-bottom: 1px solid var(--border);
 }
 
@@ -2627,7 +2597,7 @@
 .report-status-badge {
   display: inline-block;
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   padding: 2px 8px;
   border-radius: var(--radius-full);
 }
@@ -2654,12 +2624,11 @@
 
 .report-tag {
   font-size: 10.5px;
-  font-weight: 700;
+  font-weight: 600;
   background: var(--surface-hover);
   border: 1px solid var(--border);
   padding: 2px 6px;
   border-radius: 4px;
-  text-transform: uppercase;
 }
 
 .report-dual-tables-grid {
@@ -2692,13 +2661,13 @@
 
 .report-table-box-title {
   font-size: 12.5px;
-  font-weight: 800;
+  font-weight: 600;
   color: var(--text-main);
 }
 
 .report-table-box-count {
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--brand);
 }
 
@@ -2726,16 +2695,15 @@
 
 .report-diag-lbl {
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-muted);
-  text-transform: uppercase;
   display: block;
   margin-bottom: 4px;
 }
 
 .report-diag-val {
   font-size: 13.5px;
-  font-weight: 800;
+  font-weight: 600;
   color: var(--text-main);
 }
 
@@ -2759,15 +2727,14 @@
 
 .report-plan-badge {
   font-size: 10px;
-  font-weight: 800;
+  font-weight: 600;
   color: var(--text-muted);
-  letter-spacing: 0.05em;
   margin-bottom: 6px;
 }
 
 .report-plan-title {
   font-size: 14.5px;
-  font-weight: 800;
+  font-weight: 600;
   color: var(--text-main);
   margin: 0 0 10px;
 }
@@ -2935,16 +2902,14 @@
 
 .upgrade-kicker {
   font-size: 11px;
-  font-weight: 800;
-  text-transform: uppercase;
+  font-weight: 600;
   color: var(--amber);
-  letter-spacing: 0.08em;
   display: block;
 }
 
 .upgrade-title {
   font-size: 22px;
-  font-weight: 900;
+  font-weight: 600;
   color: var(--text-main);
   letter-spacing: -0.02em;
   margin: 4px 0 8px;
@@ -3044,16 +3009,15 @@
   background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
   color: #ffffff;
   font-size: 10px;
-  font-weight: 800;
+  font-weight: 600;
   padding: 2px 10px;
   border-radius: var(--radius-full);
-  letter-spacing: 0.05em;
   white-space: nowrap;
 }
 
 .upgrade-plan-name {
   font-size: 15px;
-  font-weight: 800;
+  font-weight: 600;
   color: var(--text-main);
   margin-bottom: 8px;
 }
@@ -3068,20 +3032,20 @@
 
 .price-currency {
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-muted);
 }
 
 .price-big {
   font-size: 32px;
-  font-weight: 900;
+  font-weight: 600;
   color: var(--text-main);
   letter-spacing: -0.03em;
 }
 
 .price-cents {
   font-size: 16px;
-  font-weight: 800;
+  font-weight: 600;
   color: var(--text-main);
 }
 
@@ -3100,7 +3064,7 @@
 
 .upgrade-cta-btn {
   margin-top: auto;
-  font-weight: 800;
+  font-weight: 600;
 }
 
 /* Local Testing Box */
@@ -3134,11 +3098,10 @@
   padding: 3px 8px;
   border-radius: var(--radius-full);
   font-size: 10.5px;
-  font-weight: 800;
+  font-weight: 600;
   background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
   color: #ffffff;
   box-shadow: 0 2px 6px rgba(245, 158, 11, 0.3);
-  letter-spacing: 0.03em;
 }
 
 
@@ -3220,14 +3183,14 @@
 
 .debt-title {
   font-size: 14.5px;
-  font-weight: 800;
+  font-weight: 600;
   color: var(--text-main);
   letter-spacing: -0.01em;
 }
 
 .debt-status-badge {
   font-size: 10.5px;
-  font-weight: 700;
+  font-weight: 600;
   padding: 2px 7px;
   border-radius: var(--radius-full);
 }
@@ -3287,8 +3250,7 @@
 
 .debt-number-col .lbl {
   font-size: 10px;
-  font-weight: 700;
-  text-transform: uppercase;
+  font-weight: 600;
   color: var(--text-muted);
 }
 
@@ -3320,7 +3282,7 @@
 
 .debt-congrats-tag {
   font-size: 11.5px;
-  font-weight: 800;
+  font-weight: 600;
   color: var(--green);
   background: rgba(34, 197, 94, 0.1);
   padding: 4px 10px;

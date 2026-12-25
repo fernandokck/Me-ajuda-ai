@@ -5,8 +5,10 @@
  * undo option, celebration confetti on completion, and transaction expense sync.
  */
 
+import { confirmDialog } from './confirmDialog.js';
+import { icon, catIcon } from '../utils/icon.js';
 import confetti from 'canvas-confetti';
-import { debtService, getDebtCategoryIcon } from '../services/debt.js';
+import { debtService } from '../services/debt.js';
 import { fmtBRL } from '../services/finance.js';
 import { openDebtEditModal } from './debtEditModal.js';
 import { showToast } from './toast.js';
@@ -37,29 +39,28 @@ export function openDebtModal(user, onDataChanged) {
       <!-- Modal Header -->
       <div class="full-view-header">
         <div>
-          <div class="full-view-kicker">GESTÃO DE DÍVIDAS & PARCELAMENTOS</div>
-          <h3 class="full-view-title">⏳ Pagamentos Pendentes</h3>
+          <h3 class="full-view-title">Pagamentos Pendentes</h3>
         </div>
         <div style="display: flex; align-items: center; gap: 8px;">
-          <button id="btn-modal-add-debt" class="btn btn-primary btn-xs" style="padding: 6px 12px; font-weight: 700;">
-            ➕ Nova Dívida
+          <button id="btn-modal-add-debt" class="btn btn-primary btn-xs" style="padding: 6px 12px; font-weight: 600;">
+            ${icon('plus', 16)} Nova Dívida
           </button>
-          <button class="badge-modal-close" id="btn-close-debt-modal" title="Fechar">✕</button>
+          <button class="badge-modal-close" id="btn-close-debt-modal" title="Fechar">${icon('x', 18)}</button>
         </div>
       </div>
 
       <!-- KPI Summary Cards -->
       <div class="full-view-kpis" id="debt-modal-kpis-grid">
         <div class="full-view-kpi-item">
-          <span class="lbl">📉 Total a Pagar (Restante)</span>
+          <span class="lbl">Total a Pagar (Restante)</span>
           <strong id="kpi-debt-restante" style="color: var(--red);">${fmtBRL(summary.totalRestante)}</strong>
         </div>
         <div class="full-view-kpi-item">
-          <span class="lbl">✅ Total Já Quitado</span>
+          <span class="lbl">Total Já Quitado</span>
           <strong id="kpi-debt-pago" style="color: var(--green);">${fmtBRL(summary.totalPago)}</strong>
         </div>
         <div class="full-view-kpi-item">
-          <span class="lbl">🗓️ Compromisso do Mês</span>
+          <span class="lbl">Compromisso do Mês</span>
           <strong id="kpi-debt-compromisso" style="color: var(--brand);">${fmtBRL(summary.compromissoMensal)} <span style="font-size: 10.5px; font-weight: 600; color: var(--text-muted);">/ mês</span></strong>
         </div>
       </div>
@@ -67,7 +68,7 @@ export function openDebtModal(user, onDataChanged) {
       <!-- Controls: Search & Filter Pills -->
       <div class="full-view-controls">
         <div class="full-view-search-wrap">
-          <span class="search-icon">🔍</span>
+          <span class="search-icon">${icon('search', 16)}</span>
           <input 
             id="debt-modal-search" 
             type="text" 
@@ -80,13 +81,13 @@ export function openDebtModal(user, onDataChanged) {
 
         <div class="full-view-filter-pills" id="debt-filter-pills">
           <button class="filter-pill ${activeFilter === 'ativas' ? 'active' : ''}" data-filter="ativas">
-            ⏳ Em Aberto (<span id="count-ativas">${summary.ativasCount}</span>)
+            Em Aberto (<span id="count-ativas">${summary.ativasCount}</span>)
           </button>
           <button class="filter-pill ${activeFilter === 'all' ? 'active' : ''}" data-filter="all">
             Todas (<span id="count-todas">${list.length}</span>)
           </button>
           <button class="filter-pill ${activeFilter === 'quitadas' ? 'active' : ''}" data-filter="quitadas">
-            🎉 Quitadas (<span id="count-quitadas">${summary.quitadasCount}</span>)
+            Quitadas (<span id="count-quitadas">${summary.quitadasCount}</span>)
           </button>
         </div>
       </div>
@@ -141,7 +142,7 @@ export function openDebtModal(user, onDataChanged) {
       listContainer.innerHTML = `
         <div class="full-view-empty" style="text-align: center; padding: 36px 16px;">
           <div style="font-size: 32px; margin-bottom: 8px;">
-            ${activeFilter === 'quitadas' ? '🎉' : '✨'}
+            ${activeFilter === 'quitadas' ? '' : ''}
           </div>
           <p style="font-size: 14px; font-weight: 600; color: var(--text-main); margin-bottom: 4px;">
             ${
@@ -160,7 +161,7 @@ export function openDebtModal(user, onDataChanged) {
             }
           </p>
           <button id="btn-empty-add-debt" class="btn btn-primary btn-sm">
-            ➕ Cadastrar Pagamento Pendente
+            ${icon('plus', 16)} Cadastrar Pagamento Pendente
           </button>
         </div>
       `;
@@ -187,12 +188,12 @@ export function openDebtModal(user, onDataChanged) {
             <!-- Top Row: Icon, Title, Status Badge -->
             <div class="debt-card-header">
               <div class="debt-card-title-group">
-                <span class="debt-cat-icon">${getDebtCategoryIcon(d.categoria)}</span>
+                <span class="debt-cat-icon">${catIcon(d.categoria)}</span>
                 <div>
                   <div class="debt-name-row">
                     <strong class="debt-title">${d.nome}</strong>
                     <span class="debt-status-badge ${isQuitada ? 'quitada' : 'ativa'}">
-                      ${isQuitada ? '🎉 Quitada' : '⏳ Em Aberto'}
+                      ${isQuitada ? 'Quitada' : 'Em Aberto'}
                     </span>
                   </div>
                   <div class="debt-meta-row">
@@ -205,8 +206,8 @@ export function openDebtModal(user, onDataChanged) {
               </div>
 
               <div class="debt-card-actions-top">
-                <button class="btn-action-icon btn-edit-debt" data-id="${d.id}" title="Editar informações da dívida">✏️</button>
-                <button class="btn-del btn-del-debt" data-id="${d.id}" title="Excluir dívida">✕</button>
+                <button class="btn-action-icon btn-edit-debt" data-id="${d.id}" title="Editar informações da dívida">${icon('pencil', 16)}</button>
+                <button class="btn-del btn-del-debt" data-id="${d.id}" title="Excluir dívida">${icon('x', 18)}</button>
               </div>
             </div>
 
@@ -214,7 +215,7 @@ export function openDebtModal(user, onDataChanged) {
             <div class="debt-progress-wrap">
               <div class="debt-progress-info">
                 <span>Parcelas Pagas: <strong>${d.parcelasPagas}</strong> de <strong>${d.totalParcelas}</strong></span>
-                <span style="font-weight: 800; color: ${barColor};">${d.progressoPct}%</span>
+                <span style="font-weight: 600; color: ${barColor};">${d.progressoPct}%</span>
               </div>
               <div class="progress-bar" style="height: 7px; margin-top: 4px;">
                 <div class="progress-bar-inner" style="width: ${d.progressoPct}%; background: ${barColor};"></div>
@@ -234,7 +235,7 @@ export function openDebtModal(user, onDataChanged) {
               <div class="debt-number-col" style="text-align: right;">
                 <span class="lbl">${isQuitada ? 'Saldo Final' : 'Falta Pagar'}</span>
                 <strong style="color: ${isQuitada ? 'var(--green)' : 'var(--red)'}; font-size: 14px;">
-                  ${isQuitada ? 'Quitado ✨' : fmtBRL(d.valorRestante)}
+                  ${isQuitada ? 'Quitado ' : fmtBRL(d.valorRestante)}
                 </strong>
               </div>
             </div>
@@ -243,7 +244,7 @@ export function openDebtModal(user, onDataChanged) {
               d.observacoes
                 ? `
               <div class="debt-obs-box">
-                <span style="font-weight: 700; color: var(--text-muted);">Nota:</span> ${d.observacoes}
+                <span style="font-weight: 600; color: var(--text-muted);">Nota:</span> ${d.observacoes}
               </div>
             `
                 : ''
@@ -256,7 +257,7 @@ export function openDebtModal(user, onDataChanged) {
                   d.historico && d.historico.length > 0
                     ? `
                   <button class="btn-text-link btn-toggle-history" data-id="${d.id}" style="font-size: 11.5px;">
-                    📜 Ver histórico de pagamentos (${d.historico.length})
+                    Ver histórico de pagamentos (${d.historico.length})
                   </button>
                 `
                     : '<span style="font-size: 11.5px; color: var(--text-muted);">Nenhum pagamento registrado ainda</span>'
@@ -268,7 +269,7 @@ export function openDebtModal(user, onDataChanged) {
                   d.parcelasPagas > 0
                     ? `
                   <button class="btn btn-secondary btn-xs btn-undo-parcela" data-id="${d.id}" title="Desfazer último pagamento">
-                    ↩️ Desfazer Parcela
+                    Desfazer Parcela
                   </button>
                 `
                     : ''
@@ -276,13 +277,13 @@ export function openDebtModal(user, onDataChanged) {
                 ${
                   !isQuitada
                     ? `
-                  <button class="btn btn-primary btn-xs btn-pay-parcela" data-id="${d.id}" style="font-weight: 700;">
-                    💸 Pagar Parcela (${d.parcelasPagas + 1}/${d.totalParcelas})
+                  <button class="btn btn-primary btn-xs btn-pay-parcela" data-id="${d.id}" style="font-weight: 600;">
+                    Pagar Parcela (${d.parcelasPagas + 1}/${d.totalParcelas})
                   </button>
                 `
                     : `
                   <span class="debt-congrats-tag">
-                    🎉 Totalmente Quitada!
+                    Totalmente Quitada!
                   </span>
                 `
                 }
@@ -291,7 +292,7 @@ export function openDebtModal(user, onDataChanged) {
 
             <!-- Collapsible Payment History -->
             <div class="debt-history-drawer hidden" id="debt-hist-${d.id}">
-              <div style="font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 6px; text-transform: uppercase;">
+              <div style="font-size: 11px; font-weight: 600; color: var(--text-muted); margin-bottom: 6px; text-transform: uppercase;">
                 Histórico de Parcelas Pagas:
               </div>
               ${
@@ -349,7 +350,7 @@ export function openDebtModal(user, onDataChanged) {
                   spread: 70,
                   origin: { y: 0.6 }
                 });
-                showToast(`🎉 Parabéns! Você quitou todas as parcelas de "${debt.nome}"!`, 'success');
+                showToast(`Parabéns! Você quitou todas as parcelas de "${debt.nome}"!`, 'success');
               } else {
                 showToast(
                   `Parcela ${nextParcelaNum}/${debt.totalParcelas} de "${debt.nome}" paga com sucesso!${
@@ -376,7 +377,7 @@ export function openDebtModal(user, onDataChanged) {
         const debt = list.find((d) => String(d.id) === String(debtId));
         if (!debt) return;
 
-        if (confirm(`Deseja desfazer a última parcela paga de "${debt.nome}"? A despesa associada deste mês (se houver) também será removida.`)) {
+        if (await confirmDialog({ title: 'Desfazer a última parcela?', text: `Deseja desfazer a última parcela paga de "${debt.nome}"? A despesa associada deste mês (se houver) também será removida.`, confirmLabel: 'Desfazer' })) {
           const res = await debtService.undoInstallment(userEmail, debtId);
           if (res.success) {
             showToast(`Última parcela de "${debt.nome}" foi desfeita.`, 'info');
@@ -410,7 +411,7 @@ export function openDebtModal(user, onDataChanged) {
         const debt = list.find((d) => String(d.id) === String(debtId));
         if (!debt) return;
 
-        if (confirm(`Tem certeza que deseja excluir o pagamento pendente "${debt.nome}"?`)) {
+        if (await confirmDialog({ title: 'Excluir esta dívida?', text: `Tem certeza que deseja excluir o pagamento pendente "${debt.nome}"?`, confirmLabel: 'Excluir', danger: true })) {
           await debtService.deleteDebt(userEmail, debtId);
           showToast(`Dívida "${debt.nome}" excluída.`, 'info');
           renderList();
@@ -440,8 +441,8 @@ export function openDebtModal(user, onDataChanged) {
     dialogBackdrop.innerHTML = `
       <div class="profile-modal-card" style="max-width: 420px; animation: popIn3D 0.25s ease;">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-          <h3 style="font-size: 16px; font-weight: 800; margin: 0;">💸 Confirmar Pagamento</h3>
-          <button class="badge-modal-close" id="btn-dialog-close" style="position: static;">✕</button>
+          <h3 style="font-size: 16px; font-weight: 600; margin: 0;">Confirmar Pagamento</h3>
+          <button class="badge-modal-close" id="btn-dialog-close" style="position: static;">${icon('x', 18)}</button>
         </div>
 
         <p style="font-size: 13.5px; line-height: 1.45; margin-bottom: 14px; color: var(--text-main);">
@@ -462,7 +463,7 @@ export function openDebtModal(user, onDataChanged) {
 
         <div style="display: flex; gap: 8px; justify-content: flex-end;">
           <button type="button" class="btn btn-secondary btn-sm" id="btn-dialog-cancel">Cancelar</button>
-          <button type="button" class="btn btn-primary btn-sm" id="btn-dialog-confirm" style="font-weight: 700;">
+          <button type="button" class="btn btn-primary btn-sm" id="btn-dialog-confirm" style="font-weight: 600;">
             Confirmar Pagamento
           </button>
         </div>

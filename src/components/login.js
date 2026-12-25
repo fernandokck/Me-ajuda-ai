@@ -3,19 +3,17 @@
  */
 
 import { auth } from '../services/auth.js';
+import { icon } from '../utils/icon.js';
 import { showToast } from './toast.js';
 
 export function renderLogin(container, onLoginSuccess) {
   container.innerHTML = `
     <div id="login-screen">
-      <div class="blob blob1"></div>
-      <div class="blob blob2"></div>
-      <div class="blob blob3"></div>
       
       <div class="login-card">
-        <div class="logo-badge">🤝</div>
+        <div class="login-mark">${icon('handshake', 34)}</div>
         <h1>Me ajuda aí</h1>
-        <p class="subtext">Organize suas finanças, controle gastos recorrentes e conquiste sua liberdade financeira.</p>
+        <p class="subtext">Saiba quanto entra, quanto sai e quanto sobra.</p>
         
         <button id="btn-google-login" class="btn btn-google btn-block">
           <svg width="18" height="18" viewBox="0 0 24 24">
@@ -41,7 +39,7 @@ export function renderLogin(container, onLoginSuccess) {
         </form>
         
         <p class="login-note">
-          🔒 Seus dados ficam salvos de forma segura e local no seu aparelho. O app funciona offline como um aplicativo nativo!
+          Seus dados ficam no aparelho e na sua conta.
         </p>
       </div>
     </div>
@@ -53,7 +51,7 @@ export function renderLogin(container, onLoginSuccess) {
     const originalContent = btnGoogle.innerHTML;
     try {
       btnGoogle.disabled = true;
-      btnGoogle.innerHTML = `<span>⏳</span> Conectando ao Google...`;
+      btnGoogle.innerHTML = `Conectando ao Google...`;
       const user = await auth.loginWithGoogle();
       if (user) {
         showToast(`Bem-vindo, ${user.name || 'Usuário'}!`, 'success');

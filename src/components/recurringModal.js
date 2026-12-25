@@ -4,13 +4,13 @@
  * due dates, category filtering, search without flicker, and deletion/management.
  */
 
+import { icon, catIcon, txIcon } from '../utils/icon.js';
 import {
   finance,
   fmtBRL,
   TAG_CLASSES,
   TAG_LABELS,
-  CATEGORIES,
-  getCategoryIcon
+  CATEGORIES
 } from '../services/finance.js';
 import { showToast } from './toast.js';
 
@@ -65,24 +65,23 @@ export function openRecurringModal(user, onDataChanged) {
       <!-- Modal Header -->
       <div class="full-view-header">
         <div>
-          <div class="full-view-kicker">GESTÃO DE RECORRÊNCIA</div>
-          <h3 class="full-view-title">🔁 Todas as Contas Recorrentes</h3>
+          <h3 class="full-view-title">Todas as Contas Recorrentes</h3>
         </div>
-        <button class="badge-modal-close" id="btn-close-rec-modal" title="Fechar">✕</button>
+        <button class="badge-modal-close" id="btn-close-rec-modal" title="Fechar">${icon('x', 18)}</button>
       </div>
 
       <!-- Separador de Compromisso Mensal: Salário vs Custo Fixo vs Saldo Livre -->
       <div class="full-view-kpis" id="rec-modal-kpis-grid">
         <div class="full-view-kpi-item">
-          <span class="lbl">💵 Salário / Renda Prevista</span>
+          <span class="lbl">Salário / Renda Prevista</span>
           <strong style="color: var(--green);">${fmtBRL(totals.totalReceitas)} <span style="font-size: 11px; font-weight: 600; color: var(--text-muted);">/ mês</span></strong>
         </div>
         <div class="full-view-kpi-item">
-          <span class="lbl">📑 Custo Mensal Fixo (A Pagar)</span>
+          <span class="lbl">Custo Mensal Fixo (A Pagar)</span>
           <strong style="color: var(--red);">${fmtBRL(totals.totalCustosFixos)} <span style="font-size: 11px; font-weight: 600; color: var(--text-muted);">/ mês</span></strong>
         </div>
         <div class="full-view-kpi-item">
-          <span class="lbl">✨ Saldo Livre Previsto</span>
+          <span class="lbl">Saldo Livre Previsto</span>
           <strong style="color: ${totals.saldoPrevisto >= 0 ? 'var(--green)' : 'var(--red)'};">${fmtBRL(totals.saldoPrevisto)} <span style="font-size: 11px; font-weight: 600; color: var(--text-muted);">/ mês</span></strong>
         </div>
       </div>
@@ -90,7 +89,7 @@ export function openRecurringModal(user, onDataChanged) {
       <!-- Controls: Search & Separador de Filtro (Gastos vs Salários vs Categorias) -->
       <div class="full-view-controls">
         <div class="full-view-search-wrap" style="width: 100%;">
-          <span class="search-icon">🔍</span>
+          <span class="search-icon">${icon('search', 16)}</span>
           <input 
             id="rec-modal-search" 
             type="text" 
@@ -107,10 +106,10 @@ export function openRecurringModal(user, onDataChanged) {
             Todos (${list.length})
           </button>
           <button class="filter-pill-btn" data-filter="gastos">
-            📑 Custo Fixo / A Pagar (${totals.custosFixos.length})
+            Custo Fixo / A Pagar (${totals.custosFixos.length})
           </button>
           <button class="filter-pill-btn" data-filter="receitas">
-            💵 Salário / Entradas (${totals.receitas.length})
+            Salário / Entradas (${totals.receitas.length})
           </button>
           <button class="filter-pill-btn" data-filter="contafixa">
             Contas Fixas (${totals.contafixaCount})
@@ -124,15 +123,15 @@ export function openRecurringModal(user, onDataChanged) {
         <div class="full-view-filter-row">
           <div class="full-view-cat-wrap">
             <select id="rec-modal-cat-filter" class="input full-view-cat-select">
-              <option value="all">🏷️ Todas as Categorias (Filtro por Categoria)</option>
+              <option value="all">Todas as Categorias (Filtro por Categoria)</option>
               <optgroup label="Categorias de Contas Fixas e Gastos">
                 ${CATEGORIES.gasto
-                  .map((c) => `<option value="${c}">${getCategoryIcon(c)} ${c}</option>`)
+                  .map((c) => `<option value="${c}">${c}</option>`)
                   .join('')}
               </optgroup>
               <optgroup label="Categorias de Investimentos">
                 ${CATEGORIES.investimento
-                  .map((c) => `<option value="${c}">${getCategoryIcon(c)} ${c}</option>`)
+                  .map((c) => `<option value="${c}">${c}</option>`)
                   .join('')}
               </optgroup>
               ${
@@ -140,7 +139,7 @@ export function openRecurringModal(user, onDataChanged) {
                   ? `
                 <optgroup label="Outras Categorias">
                   ${extraCategories
-                    .map((c) => `<option value="${c}">${getCategoryIcon(c)} ${c}</option>`)
+                    .map((c) => `<option value="${c}">${c}</option>`)
                     .join('')}
                 </optgroup>
               `
@@ -232,7 +231,7 @@ export function openRecurringModal(user, onDataChanged) {
       summaryBox.classList.remove('hidden');
       summaryBox.innerHTML = `
         <div class="full-view-summary-title">
-          <span style="font-size: 16px;">${getCategoryIcon(activeCategoryFilter)}</span>
+          <span style="font-size: 16px;">${catIcon(activeCategoryFilter)}</span>
           <span>Custo mensal recorrente em <strong>${activeCategoryFilter}</strong>:</span>
         </div>
         <div class="full-view-summary-val" style="color: ${isIncomeCategory ? 'var(--green)' : 'var(--red)'};">
@@ -246,7 +245,7 @@ export function openRecurringModal(user, onDataChanged) {
       summaryBox.classList.remove('hidden');
       summaryBox.innerHTML = `
         <div class="full-view-summary-title">
-          <span>📑 Custo Mensal Fixo Filtrado (A Pagar):</span>
+          <span>Custo Mensal Fixo Filtrado (A Pagar):</span>
         </div>
         <div class="full-view-summary-val" style="color: var(--red);">
           ${fmtBRL(filteredGastos)} / mês
@@ -259,7 +258,7 @@ export function openRecurringModal(user, onDataChanged) {
       summaryBox.classList.remove('hidden');
       summaryBox.innerHTML = `
         <div class="full-view-summary-title">
-          <span>💵 Salário / Entradas Recorrentes Filtradas:</span>
+          <span>Salário / Entradas Recorrentes Filtradas:</span>
         </div>
         <div class="full-view-summary-val" style="color: var(--green);">
           ${fmtBRL(filteredReceitas)} / mês
@@ -272,7 +271,7 @@ export function openRecurringModal(user, onDataChanged) {
       summaryBox.classList.remove('hidden');
       summaryBox.innerHTML = `
         <div class="full-view-summary-title">
-          <span>🔍 Busca por "${searchQuery}":</span>
+          <span>${icon('search', 16)} Busca por "${searchQuery}":</span>
         </div>
         <div class="full-view-summary-val" style="color: var(--text-main);">
           ${fmtBRL(filteredGastos > 0 ? filteredGastos : filteredReceitas)} / mês
@@ -289,7 +288,6 @@ export function openRecurringModal(user, onDataChanged) {
     if (filtered.length === 0) {
       listContainer.innerHTML = `
         <div class="empty-state" style="padding: 40px 10px;">
-          <span style="font-size: 32px; display: block; margin-bottom: 8px;">🔁</span>
           <strong>Nenhuma conta recorrente encontrada</strong>
           <div style="font-size: 12px; margin-top: 4px; color: var(--text-muted);">
             Tente alterar os filtros ou a busca acima.
@@ -302,21 +300,21 @@ export function openRecurringModal(user, onDataChanged) {
           ${filtered
             .map((r) => {
               const isIncome = r.tipo === 'salario' || r.tipo === 'freelance';
-              const icon = r.subcategoria ? getCategoryIcon(r.subcategoria) : (isIncome ? '💰' : '🔁');
+              const rowIcon = txIcon(r);
               return `
               <div class="full-rec-card">
                 <div class="full-rec-left">
-                  <div class="full-rec-icon">${icon}</div>
+                  <div class="full-rec-icon">${rowIcon}</div>
                   <div>
                     <strong class="full-rec-title">${r.desc}</strong>
                     <div class="full-rec-meta">
-                      <span class="recurring-day-pill">📅 Vence todo dia ${r.diaVencimento}</span>
+                      <span class="recurring-day-pill">Vence todo dia ${r.diaVencimento}</span>
                       <span class="tag ${TAG_CLASSES[r.tipo] || 'tag-contafixa'}">
                         ${TAG_LABELS[r.tipo] || r.tipo}
                       </span>
                       ${
                         r.subcategoria
-                          ? `<span class="category-sub-pill">${icon} ${r.subcategoria}</span>`
+                          ? `<span class="category-sub-pill">${rowIcon} ${r.subcategoria}</span>`
                           : ''
                       }
                     </div>
@@ -326,7 +324,7 @@ export function openRecurringModal(user, onDataChanged) {
                   <strong class="full-rec-val" style="color: ${isIncome ? 'var(--green)' : 'var(--text-main)'};">
                     ${isIncome ? '+' : '-'} ${fmtBRL(r.valor)}
                   </strong>
-                  <button class="btn-del btn-modal-del-rec" data-id="${r.id}" title="Excluir regra de recorrência">✕</button>
+                  <button class="btn-del btn-modal-del-rec" data-id="${r.id}" title="Excluir regra de recorrência">${icon('x', 18)}</button>
                 </div>
               </div>
             `;
@@ -358,15 +356,15 @@ export function openRecurringModal(user, onDataChanged) {
     // Update top KPI cards
     kpisGrid.innerHTML = `
       <div class="full-view-kpi-item">
-        <span class="lbl">💵 Salário / Renda Prevista</span>
+        <span class="lbl">Salário / Renda Prevista</span>
         <strong style="color: var(--green);">${fmtBRL(updatedTotals.totalReceitas)} <span style="font-size: 11px; font-weight: 600; color: var(--text-muted);">/ mês</span></strong>
       </div>
       <div class="full-view-kpi-item">
-        <span class="lbl">📑 Custo Mensal Fixo (A Pagar)</span>
+        <span class="lbl">Custo Mensal Fixo (A Pagar)</span>
         <strong style="color: var(--red);">${fmtBRL(updatedTotals.totalCustosFixos)} <span style="font-size: 11px; font-weight: 600; color: var(--text-muted);">/ mês</span></strong>
       </div>
       <div class="full-view-kpi-item">
-        <span class="lbl">✨ Saldo Livre Previsto</span>
+        <span class="lbl">Saldo Livre Previsto</span>
         <strong style="color: ${updatedTotals.saldoPrevisto >= 0 ? 'var(--green)' : 'var(--red)'};">${fmtBRL(updatedTotals.saldoPrevisto)} <span style="font-size: 11px; font-weight: 600; color: var(--text-muted);">/ mês</span></strong>
       </div>
     `;
@@ -375,8 +373,8 @@ export function openRecurringModal(user, onDataChanged) {
     pillsContainer.querySelectorAll('.filter-pill-btn').forEach((btn) => {
       const f = btn.dataset.filter;
       if (f === 'all') btn.textContent = `Todos (${list.length})`;
-      else if (f === 'gastos') btn.textContent = `📑 Custo Fixo / A Pagar (${updatedTotals.custosFixos.length})`;
-      else if (f === 'receitas') btn.textContent = `💵 Salário / Entradas (${updatedTotals.receitas.length})`;
+      else if (f === 'gastos') btn.textContent = `Custo Fixo / A Pagar (${updatedTotals.custosFixos.length})`;
+      else if (f === 'receitas') btn.textContent = `Salário / Entradas (${updatedTotals.receitas.length})`;
       else if (f === 'contafixa') btn.textContent = `Contas Fixas (${updatedTotals.contafixaCount})`;
       else if (f === 'investimento') btn.textContent = `Investimentos (${updatedTotals.investimentoCount})`;
     });

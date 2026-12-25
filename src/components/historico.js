@@ -4,6 +4,7 @@
  * eliminated/added expenses tracking, category trends, and historical charts.
  */
 
+import { icon, catIcon, money, esc } from '../utils/icon.js';
 import Chart from 'chart.js/auto';
 import {
   finance,
@@ -13,12 +14,13 @@ import {
   prevMonthKey,
   monthLabel,
   TAG_CLASSES,
-  TAG_LABELS,
-  getCategoryIcon
+  TAG_LABELS
 } from '../services/finance.js';
 import { openTransactionsModal } from './transactionsModal.js';
 import { openTransactionEditModal } from './transactionEditModal.js';
 import { showToast } from './toast.js';
+
+const cssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
 let historyBarChartInstance = null;
 let categoryPieChartInstance = null;
@@ -40,8 +42,7 @@ export function renderHistoricoView(container, user, onDataChanged) {
 
     const {
       curKPIs,
-      prevKPIs,
-      deltaDespesa,
+            deltaDespesa,
       deltaReceita,
       deltaSaldo,
       deltaInvest,
@@ -60,113 +61,38 @@ export function renderHistoricoView(container, user, onDataChanged) {
 
     container.innerHTML = `
       <div id="tab-historico" class="view-content-wrapper">
-        <!-- Header & Month Selection Bar -->
-        <div class="card" style="margin-bottom: 16px; background: linear-gradient(135deg, var(--surface-card) 0%, var(--surface-hover) 100%);">
-          <div class="hist-header-row">
-            <div>
-              <div class="full-view-kicker">HISTÓRICO & EVOLUÇÃO</div>
-              <h2 style="font-size: 20px; font-weight: 800; margin: 4px 0 2px; color: var(--text-main);">
-                📈 Evolução Financeira
-              </h2>
-              <div style="font-size: 12.5px; color: var(--text-muted);">
-                Acompanhe o que foi eliminado, o que aumentou e compare seus resultados mês a mês.
-              </div>
-            </div>
-
-            <!-- Month Picker -->
-            <div class="hist-picker-wrap">
-              <label for="hist-select-month" style="font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">
-                Mês de Análise
-              </label>
-              <select id="hist-select-month" class="input hist-month-select">
-                ${availableMonths
-                  .map(
-                    (m) => `
-                  <option value="${m}" ${m === selectedMonth ? 'selected' : ''}>
-                    ${monthLabel(m)} ${m === curMonthKey() ? '(Mês Atual)' : ''}
-                  </option>
-                `
-                  )
-                  .join('')}
-              </select>
-            </div>
-          </div>
-
-          <!-- Quick Month Pills -->
-          <div class="hist-month-pills">
+        <div class="month-bar">
+          <div class="seg">
             ${availableMonths
-              .slice(0, 5)
-              .map(
-                (m) => `
-              <button class="hist-month-pill-btn ${m === selectedMonth ? 'active' : ''}" data-month="${m}">
-                ${monthLabel(m)}
-              </button>
-            `
-              )
+              .slice(0, 3)
+              .reverse()
+              .map((m) => `<button class="hist-month-pill-btn" data-month="${m}" aria-pressed="${m === selectedMonth}">${monthLabel(m)}</button>`)
               .join('')}
           </div>
+          ${
+            availableMonths.length > 3
+              ? `<select id="hist-select-month" class="input" aria-label="Escolher outro mês">${availableMonths.map((m) => `<option value="${m}" ${m === selectedMonth ? 'selected' : ''}>${monthLabel(m)}</option>`).join('')}</select>`
+              : ''
+          }
         </div>
 
-        <!-- Month vs Previous Summary Cards (4 Pillars) -->
-        <div class="hist-summary-grid">
-          <!-- Receitas -->
-          <div class="card hist-kpi-card">
-            <div class="hist-kpi-head">
-              <span class="hist-kpi-title">💰 Receitas</span>
-              <span class="hist-delta-pill ${isRevenueUp ? 'pos' : 'neg'}">
-                ${isRevenueUp ? '▲ +' : '▼ -'}${fmtBRL(Math.abs(deltaReceita))}
-              </span>
-            </div>
-            <strong class="hist-kpi-val" style="color: var(--green);">${fmtBRL(curKPIs.receita)}</strong>
-            <div class="hist-kpi-sub">
-              Anterior (${comparison.prevLabel}): <strong>${fmtBRL(prevKPIs.receita)}</strong>
-            </div>
-          </div>
-
-          <!-- Despesas Totais -->
-          <div class="card hist-kpi-card">
-            <div class="hist-kpi-head">
-              <span class="hist-kpi-title" title="Despesas Totais">📉 Despesas Totais</span>
-              <span class="hist-delta-pill ${isEconomy ? 'pos' : 'neg'}">
-                ${isEconomy ? '▼ -' : '▲ +'}${fmtBRL(Math.abs(deltaDespesa))}
-              </span>
-            </div>
-            <strong class="hist-kpi-val" style="color: var(--red);">${fmtBRL(curKPIs.despesa)}</strong>
-            <div class="hist-kpi-sub">
-              Anterior (${comparison.prevLabel}): <strong>${fmtBRL(prevKPIs.despesa)}</strong>
-            </div>
-          </div>
-
-          <!-- Investimentos -->
-          <div class="card hist-kpi-card">
-            <div class="hist-kpi-head">
-              <span class="hist-kpi-title">🌱 Investimentos</span>
-              <span class="hist-delta-pill ${deltaInvest >= 0 ? 'pos' : 'neutral'}">
-                ${deltaInvest >= 0 ? '▲ +' : '▼ -'}${fmtBRL(Math.abs(deltaInvest))}
-              </span>
-            </div>
-            <strong class="hist-kpi-val" style="color: var(--purple);">${fmtBRL(curKPIs.invest)}</strong>
-            <div class="hist-kpi-sub">
-              Anterior (${comparison.prevLabel}): <strong>${fmtBRL(prevKPIs.invest)}</strong>
-            </div>
-          </div>
-
-          <!-- Saldo Líquido -->
-          <div class="card hist-kpi-card">
-            <div class="hist-kpi-head">
-              <span class="hist-kpi-title">📊 Saldo Líquido</span>
-              <span class="hist-delta-pill ${isSaldoUp ? 'pos' : 'neg'}">
-                ${isSaldoUp ? '▲ +' : '▼ -'}${fmtBRL(Math.abs(deltaSaldo))}
-              </span>
-            </div>
-            <strong class="hist-kpi-val" style="color: ${curKPIs.saldo >= 0 ? 'var(--green)' : 'var(--red)'};">
-              ${fmtBRL(curKPIs.saldo)}
-            </strong>
-            <div class="hist-kpi-sub">
-              Anterior (${comparison.prevLabel}): <strong>${fmtBRL(prevKPIs.saldo)}</strong>
-            </div>
-          </div>
-        </div>
+        <section class="hero">
+          <p class="hero-label">${deltaDespesa <= 0 ? 'Você gastou menos que em' : 'Você gastou mais que em'} ${comparison.prevLabel}</p>
+          <p class="hero-value ${deltaDespesa > 0 ? 'neg' : ''}">${money(fmtBRL(Math.abs(deltaDespesa)))}</p>
+          <dl class="figures four">
+            ${[
+              ['Entrou', curKPIs.receita, deltaReceita, isRevenueUp],
+              ['Saiu', curKPIs.despesa, deltaDespesa, isEconomy],
+              ['Investiu', curKPIs.invest, deltaInvest, deltaInvest >= 0],
+              ['Sobrou', curKPIs.saldo, deltaSaldo, isSaldoUp]
+            ]
+              .map(
+                ([name, v, delta, good]) =>
+                  `<div><dt>${name}</dt><dd>${money(fmtBRL(v))}</dd><small class="${delta === 0 ? '' : good ? 'pos' : 'neg'}">${delta >= 0 ? '+' : '-'}${esc(fmtBRL(Math.abs(delta)))}</small></div>`
+              )
+              .join('')}
+          </dl>
+        </section>
 
         <!-- 2-Column Grid: O Que Mudou (Eliminações & Adições) -->
         <div class="dashboard-grid" style="margin-bottom: 16px;">
@@ -175,7 +101,7 @@ export function renderHistoricoView(container, user, onDataChanged) {
             <div class="card-title-row">
               <div>
                 <h3 style="color: var(--green); display: flex; align-items: center; gap: 6px;">
-                  <span>🎉</span> Gastos Reduzidos & Eliminados
+                  Gastos Reduzidos & Eliminados
                 </h3>
                 <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 2px;">
                   Economia conquistada vs ${comparison.prevLabel}
@@ -196,7 +122,6 @@ export function renderHistoricoView(container, user, onDataChanged) {
               eliminated.length === 0 && reduced.length === 0
                 ? `
               <div class="empty-state">
-                <span style="font-size: 28px; display: block; margin-bottom: 6px;">✨</span>
                 Nenhum gasto reduzido ou eliminado em relação ao mês anterior.
               </div>
             `
@@ -207,7 +132,7 @@ export function renderHistoricoView(container, user, onDataChanged) {
                     (c) => `
                   <div class="hist-change-item eliminated">
                     <div class="hist-change-left">
-                      <span class="hist-change-icon">${getCategoryIcon(c.category)}</span>
+                      <span class="hist-change-icon">${catIcon(c.category)}</span>
                       <div>
                         <strong>${c.category}</strong>
                         <span class="hist-tag-eliminated">Zerado / Eliminado!</span>
@@ -227,7 +152,7 @@ export function renderHistoricoView(container, user, onDataChanged) {
                     (c) => `
                   <div class="hist-change-item reduced">
                     <div class="hist-change-left">
-                      <span class="hist-change-icon">${getCategoryIcon(c.category)}</span>
+                      <span class="hist-change-icon">${catIcon(c.category)}</span>
                       <div>
                         <strong>${c.category}</strong>
                         <span class="hist-tag-reduced">${c.pct}% de redução</span>
@@ -251,7 +176,7 @@ export function renderHistoricoView(container, user, onDataChanged) {
             <div class="card-title-row">
               <div>
                 <h3 style="color: var(--amber); display: flex; align-items: center; gap: 6px;">
-                  <span>⚠️</span> Novos Gastos & Aumentos
+                  Novos Gastos & Aumentos
                 </h3>
                 <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 2px;">
                   Aumentos e novas despesas vs ${comparison.prevLabel}
@@ -272,7 +197,6 @@ export function renderHistoricoView(container, user, onDataChanged) {
               newExpenses.length === 0 && increased.length === 0
                 ? `
               <div class="empty-state">
-                <span style="font-size: 28px; display: block; margin-bottom: 6px;">🛡️</span>
                 Nenhum aumento de despesa registrado em relação ao mês anterior!
               </div>
             `
@@ -283,7 +207,7 @@ export function renderHistoricoView(container, user, onDataChanged) {
                     (c) => `
                   <div class="hist-change-item new-exp">
                     <div class="hist-change-left">
-                      <span class="hist-change-icon">${getCategoryIcon(c.category)}</span>
+                      <span class="hist-change-icon">${catIcon(c.category)}</span>
                       <div>
                         <strong>${c.category}</strong>
                         <span class="hist-tag-new">Novo neste mês</span>
@@ -303,7 +227,7 @@ export function renderHistoricoView(container, user, onDataChanged) {
                     (c) => `
                   <div class="hist-change-item increased">
                     <div class="hist-change-left">
-                      <span class="hist-change-icon">${getCategoryIcon(c.category)}</span>
+                      <span class="hist-change-icon">${catIcon(c.category)}</span>
                       <div>
                         <strong>${c.category}</strong>
                         <span class="hist-tag-increased">+${c.pct}% de aumento</span>
@@ -327,7 +251,7 @@ export function renderHistoricoView(container, user, onDataChanged) {
         <div class="card" style="margin-bottom: 16px;">
           <div class="card-title-row">
             <div>
-              <h3>📋 Comparativo Detalhado por Categoria</h3>
+              <h3>Comparativo Detalhado por Categoria</h3>
               <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 2px;">
                 ${monthLabel(selectedMonth)} vs ${comparison.prevLabel}
               </div>
@@ -349,17 +273,17 @@ export function renderHistoricoView(container, user, onDataChanged) {
                   let badgeText = 'Sem alteração';
                   if (c.diff < 0) {
                     badgeColor = 'var(--green)';
-                    badgeText = `▼ -${fmtBRL(Math.abs(c.diff))} (${Math.abs(c.pct)}%)`;
+                    badgeText = `-${fmtBRL(Math.abs(c.diff))} (${Math.abs(c.pct)}%)`;
                   } else if (c.diff > 0) {
                     badgeColor = 'var(--red)';
-                    badgeText = `▲ +${fmtBRL(c.diff)} (+${c.pct}%)`;
+                    badgeText = `+${fmtBRL(c.diff)} (+${c.pct}%)`;
                   }
 
                   return `
                   <div class="hist-cat-compare-card">
                     <div class="hist-cat-compare-head">
                       <div style="display: flex; align-items: center; gap: 8px;">
-                        <span style="font-size: 20px;">${getCategoryIcon(c.category)}</span>
+                        <span style="font-size: 20px;">${catIcon(c.category)}</span>
                         <strong style="font-size: 14px;">${c.category}</strong>
                       </div>
                       <span class="hist-cat-pill" style="color: ${badgeColor}; border: 1px solid ${badgeColor}33; background: ${badgeColor}12;">
@@ -399,7 +323,7 @@ export function renderHistoricoView(container, user, onDataChanged) {
           <!-- Multi-Month Evolution Chart -->
           <div class="card">
             <div class="card-title-row">
-              <h3>📊 Histórico dos Últimos Meses</h3>
+              <h3>Histórico dos Últimos Meses</h3>
             </div>
             <div class="chart-wrap" style="height: 250px;">
               <canvas id="histMultiMonthChart"></canvas>
@@ -409,7 +333,7 @@ export function renderHistoricoView(container, user, onDataChanged) {
           <!-- Category Doughnut Chart for Selected Month -->
           <div class="card">
             <div class="card-title-row">
-              <h3>🍩 Distribuição de Gastos (${monthLabel(selectedMonth)})</h3>
+              <h3>Para onde foi o dinheiro (${monthLabel(selectedMonth)})</h3>
             </div>
             <div class="chart-wrap" style="height: 250px;">
               <canvas id="histCategoryChart"></canvas>
@@ -421,13 +345,13 @@ export function renderHistoricoView(container, user, onDataChanged) {
         <div class="card">
           <div class="card-title-row">
             <div>
-              <h3>📝 Lançamentos do Mês (${monthLabel(selectedMonth)})</h3>
+              <h3>Lançamentos do Mês (${monthLabel(selectedMonth)})</h3>
               <div style="font-size: 11.5px; color: var(--text-muted);">
                 ${curKPIs.transactions.length} registros cadastrados
               </div>
             </div>
             <button id="btn-open-full-tx-hist" class="btn btn-secondary btn-xs">
-              🔍 Ver Detalhes / Filtros
+              ${icon('search', 16)} Ver Detalhes / Filtros
             </button>
           </div>
 
@@ -454,19 +378,19 @@ export function renderHistoricoView(container, user, onDataChanged) {
                       <td style="white-space: nowrap; font-size: 12px; color: var(--text-muted);">${t.data.split('-').reverse().join('/')}</td>
                       <td>
                         <strong>${t.desc}</strong>
-                        ${t.recorrenteId ? `<span class="recurring-pill">🔁 Recorrente</span>` : ''}
+                        ${t.recorrenteId ? `<span class="recurring-pill">Recorrente</span>` : ''}
                       </td>
                       <td>
                         <span class="tag ${TAG_CLASSES[t.tipo] || 'tag-gasto'}">${TAG_LABELS[t.tipo] || t.tipo}</span>
                         ${t.moeda && t.moeda !== 'BRL' ? `<span class="wallet-currency-pill ${t.moeda === 'USD' ? 'dollar' : 'eur'}" style="font-size: 9.5px; padding: 1px 5px; margin-left: 4px;">${t.moeda}</span>` : ''}
-                        ${t.subcategoria ? `<span class="category-sub-pill">${getCategoryIcon(t.subcategoria)} ${t.subcategoria}</span>` : ''}
+                        ${t.subcategoria ? `<span class="category-sub-pill">${catIcon(t.subcategoria)} ${t.subcategoria}</span>` : ''}
                       </td>
-                      <td style="text-align: right; font-weight: 700; white-space: nowrap; color: ${t.tipo === 'salario' || t.tipo === 'freelance' ? 'var(--green)' : 'var(--text-main)'};">
+                      <td style="text-align: right; font-weight: 600; white-space: nowrap; color: ${t.tipo === 'salario' || t.tipo === 'freelance' ? 'var(--green)' : 'var(--text-main)'};">
                         ${t.tipo === 'salario' || t.tipo === 'freelance' ? '+' : '-'} ${fmtCurrencyTx(t.valor, t.moeda)}
                       </td>
                       <td style="text-align: right; white-space: nowrap;">
-                        <button class="btn-action-icon btn-edit-tx-hist" data-id="${t.id}" title="Editar lançamento" style="margin-right: 4px;">✏️</button>
-                        <button class="btn-del btn-del-tx-hist" data-id="${t.id}" title="Excluir lançamento">✕</button>
+                        <button class="btn-action-icon btn-edit-tx-hist" data-id="${t.id}" title="Editar lançamento" style="margin-right: 4px;">${icon('pencil', 16)}</button>
+                        <button class="btn-del btn-del-tx-hist" data-id="${t.id}" title="Excluir lançamento">${icon('x', 18)}</button>
                       </td>
                     </tr>
                   `
@@ -555,22 +479,22 @@ export function renderHistoricoView(container, user, onDataChanged) {
               type: 'bar',
               label: 'Receitas',
               data: receitas,
-              backgroundColor: '#10b981',
+              backgroundColor: cssVar('--brand'),
               borderRadius: 6
             },
             {
               type: 'bar',
               label: 'Despesas',
               data: despesas,
-              backgroundColor: '#ef4444',
+              backgroundColor: cssVar('--border-strong'),
               borderRadius: 6
             },
             {
               type: 'line',
               label: 'Saldo Líquido',
               data: saldos,
-              borderColor: '#3b5bfd',
-              backgroundColor: '#3b5bfd22',
+              borderColor: cssVar('--green'),
+              backgroundColor: cssVar('--green'),
               tension: 0.3,
               borderWidth: 2.5,
               pointRadius: 4
@@ -585,7 +509,8 @@ export function renderHistoricoView(container, user, onDataChanged) {
               position: 'bottom',
               labels: {
                 boxWidth: 12,
-                font: { family: 'Plus Jakarta Sans, Inter', size: 11, weight: 600 }
+                color: cssVar('--text-soft'),
+                font: { family: 'Hanken Grotesk, system-ui', size: 11, weight: 600 }
               }
             },
             tooltip: {
@@ -595,10 +520,10 @@ export function renderHistoricoView(container, user, onDataChanged) {
             }
           },
           scales: {
-            x: { grid: { display: false } },
+            x: { grid: { display: false }, ticks: { color: cssVar('--text-muted') } },
             y: {
-              ticks: { callback: (v) => 'R$ ' + v },
-              grid: { color: 'rgba(150, 150, 150, 0.1)' }
+              ticks: { color: cssVar('--text-muted'), callback: (v) => (v >= 1000 || v <= -1000 ? `R$ ${v / 1000} mil` : `R$ ${v}`) },
+              grid: { color: cssVar('--border') }
             }
           }
         }
@@ -613,12 +538,12 @@ export function renderHistoricoView(container, user, onDataChanged) {
       }
 
       if (categoryBreakdown.length > 0) {
-        const catLabels = categoryBreakdown.map((c) => c.category);
-        const catValues = categoryBreakdown.map((c) => c.total);
-        const palette = [
-          '#3b5bfd', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6',
-          '#ec4899', '#06b6d4', '#14b8a6', '#f97316', '#6366f1'
-        ];
+        const top = categoryBreakdown.slice(0, 6);
+        const rest = categoryBreakdown.slice(6).reduce((sum, c) => sum + c.total, 0);
+        if (rest > 0) top.push({ category: 'Demais categorias', total: rest });
+        const catLabels = top.map((c) => c.category);
+        const catValues = top.map((c) => c.total);
+        const palette = catLabels.map((_, i) => `color-mix(in srgb, ${cssVar('--brand')} ${Math.max(14, 100 - i * 13)}%, ${cssVar('--surface-card')})`);
 
         categoryPieChartInstance = new Chart(canvasCat, {
           type: 'doughnut',
@@ -629,7 +554,7 @@ export function renderHistoricoView(container, user, onDataChanged) {
                 data: catValues,
                 backgroundColor: palette.slice(0, catLabels.length),
                 borderWidth: 2,
-                borderColor: 'var(--surface-card)'
+                borderColor: cssVar('--surface-card')
               }
             ]
           },
@@ -638,10 +563,11 @@ export function renderHistoricoView(container, user, onDataChanged) {
             maintainAspectRatio: false,
             plugins: {
               legend: {
-                position: 'right',
+                position: 'bottom',
                 labels: {
                   boxWidth: 10,
-                  font: { family: 'Plus Jakarta Sans, Inter', size: 11, weight: 600 }
+                  color: cssVar('--text-soft'),
+                  font: { family: 'Hanken Grotesk, system-ui', size: 11, weight: 600 }
                 }
               },
               tooltip: {
@@ -655,8 +581,8 @@ export function renderHistoricoView(container, user, onDataChanged) {
         });
       } else {
         const ctx = canvasCat.getContext('2d');
-        ctx.font = '13px Plus Jakarta Sans, sans-serif';
-        ctx.fillStyle = '#94a3b8';
+        ctx.font = '13px Hanken Grotesk, sans-serif';
+        ctx.fillStyle = cssVar('--text-muted');
         ctx.textAlign = 'center';
         ctx.fillText('Sem gastos no mês selecionado', canvasCat.width / 2, canvasCat.height / 2);
       }

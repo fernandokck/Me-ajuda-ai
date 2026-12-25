@@ -4,6 +4,7 @@
  * type/nature filtering, category filtering (based on Novo Lançamento), summary KPIs, and deletion.
  */
 
+import { icon, catIcon, txIcon } from '../utils/icon.js';
 import {
   finance,
   fmtBRL,
@@ -13,8 +14,7 @@ import {
   monthLabel,
   TAG_CLASSES,
   TAG_LABELS,
-  CATEGORIES,
-  getCategoryIcon
+  CATEGORIES
 } from '../services/finance.js';
 import { openTransactionEditModal } from './transactionEditModal.js';
 import { showToast } from './toast.js';
@@ -67,10 +67,9 @@ export function openTransactionsModal(user, targetMonth = curMonthKey(), onDataC
       <!-- Modal Header -->
       <div class="full-view-header">
         <div>
-          <div class="full-view-kicker">DETALHES COMPLETOS</div>
-          <h3 class="full-view-title">📝 Lançamentos de ${monthLabel(targetMonth)}</h3>
+          <h3 class="full-view-title">Lançamentos de ${monthLabel(targetMonth)}</h3>
         </div>
-        <button class="badge-modal-close" id="btn-close-tx-modal" title="Fechar">✕</button>
+        <button class="badge-modal-close" id="btn-close-tx-modal" title="Fechar">${icon('x', 18)}</button>
       </div>
 
       <!-- KPI Mini Grid -->
@@ -100,7 +99,7 @@ export function openTransactionsModal(user, targetMonth = curMonthKey(), onDataC
       <!-- Controls: Search, Type Filter Tabs & Category Filter -->
       <div class="full-view-controls">
         <div class="full-view-search-wrap">
-          <span class="search-icon">🔍</span>
+          <span class="search-icon">${icon('search', 16)}</span>
           <input 
             id="tx-modal-search" 
             type="text" 
@@ -116,10 +115,10 @@ export function openTransactionsModal(user, targetMonth = curMonthKey(), onDataC
             Todos (${typeCounts.all})
           </button>
           <button class="filter-pill-btn" data-type="gastos">
-            💸 Gastos (${typeCounts.gastos})
+            Gastos (${typeCounts.gastos})
           </button>
           <button class="filter-pill-btn" data-type="adicoes">
-            💰 Adições (${typeCounts.adicoes})
+            Adições (${typeCounts.adicoes})
           </button>
           <button class="filter-pill-btn" data-type="contafixa">
             Conta Fixa (${typeCounts.contafixa})
@@ -141,15 +140,15 @@ export function openTransactionsModal(user, targetMonth = curMonthKey(), onDataC
         <div class="full-view-filter-row">
           <div class="full-view-cat-wrap">
             <select id="tx-modal-cat-filter" class="input full-view-cat-select">
-              <option value="all">🏷️ Todas as Categorias (Filtro por Categoria)</option>
+              <option value="all">Todas as Categorias (Filtro por Categoria)</option>
               <optgroup label="Categorias de Gastos e Contas Fixas">
                 ${CATEGORIES.gasto
-                  .map((c) => `<option value="${c}">${getCategoryIcon(c)} ${c}</option>`)
+                  .map((c) => `<option value="${c}">${c}</option>`)
                   .join('')}
               </optgroup>
               <optgroup label="Categorias de Investimentos">
                 ${CATEGORIES.investimento
-                  .map((c) => `<option value="${c}">${getCategoryIcon(c)} ${c}</option>`)
+                  .map((c) => `<option value="${c}">${c}</option>`)
                   .join('')}
               </optgroup>
               ${
@@ -157,7 +156,7 @@ export function openTransactionsModal(user, targetMonth = curMonthKey(), onDataC
                   ? `
                 <optgroup label="Outras Categorias Registradas">
                   ${extraCategories
-                    .map((c) => `<option value="${c}">${getCategoryIcon(c)} ${c}</option>`)
+                    .map((c) => `<option value="${c}">${c}</option>`)
                     .join('')}
                 </optgroup>
               `
@@ -247,7 +246,7 @@ export function openTransactionsModal(user, targetMonth = curMonthKey(), onDataC
       summaryBox.classList.remove('hidden');
       summaryBox.innerHTML = `
         <div class="full-view-summary-title">
-          <span style="font-size: 16px;">${getCategoryIcon(activeCategoryFilter)}</span>
+          <span style="font-size: 16px;">${catIcon(activeCategoryFilter)}</span>
           <span>Total na categoria <strong>${activeCategoryFilter}</strong> no mês:</span>
         </div>
         <div class="full-view-summary-val" style="color: ${isIncomeCategory ? 'var(--green)' : 'var(--red)'};">
@@ -261,7 +260,7 @@ export function openTransactionsModal(user, targetMonth = curMonthKey(), onDataC
       summaryBox.classList.remove('hidden');
       summaryBox.innerHTML = `
         <div class="full-view-summary-title">
-          <span>💸 Total de Gastos (Fixos + Variáveis):</span>
+          <span>Total de Gastos (Fixos + Variáveis):</span>
         </div>
         <div class="full-view-summary-val" style="color: var(--red);">
           ${fmtBRL(filteredGastos)}
@@ -274,7 +273,7 @@ export function openTransactionsModal(user, targetMonth = curMonthKey(), onDataC
       summaryBox.classList.remove('hidden');
       summaryBox.innerHTML = `
         <div class="full-view-summary-title">
-          <span>💰 Total de Adições / Entradas:</span>
+          <span>Total de Adições / Entradas:</span>
         </div>
         <div class="full-view-summary-val" style="color: var(--green);">
           ${fmtBRL(filteredReceitas)}
@@ -288,7 +287,7 @@ export function openTransactionsModal(user, targetMonth = curMonthKey(), onDataC
       const net = filteredReceitas - filteredGastos;
       summaryBox.innerHTML = `
         <div class="full-view-summary-title">
-          <span>🔍 Busca por "${searchQuery}":</span>
+          <span>${icon('search', 16)} Busca por "${searchQuery}":</span>
         </div>
         <div class="full-view-summary-val" style="color: ${net >= 0 ? 'var(--green)' : 'var(--red)'};">
           ${fmtBRL(Math.abs(net))} ${net >= 0 ? '(Entrada líquida)' : '(Saída)'}
@@ -305,7 +304,7 @@ export function openTransactionsModal(user, targetMonth = curMonthKey(), onDataC
     if (list.length === 0) {
       tableContainer.innerHTML = `
         <div class="empty-state" style="padding: 40px 10px;">
-          <span style="font-size: 32px; display: block; margin-bottom: 8px;">🔍</span>
+          <span style="font-size: 32px; display: block; margin-bottom: 8px;">${icon('search', 16)}</span>
           <strong>Nenhum lançamento encontrado</strong>
           <div style="font-size: 12px; margin-top: 4px; color: var(--text-muted);">
             Tente alterar os filtros de tipo, categoria ou o termo de busca acima.
@@ -328,17 +327,17 @@ export function openTransactionsModal(user, targetMonth = curMonthKey(), onDataC
             ${list
               .map((t) => {
                 const isIncome = t.tipo === 'salario' || t.tipo === 'freelance';
-                const icon = t.subcategoria ? getCategoryIcon(t.subcategoria) : (isIncome ? '💰' : '📦');
+                const rowIcon = txIcon(t);
                 return `
                 <tr>
                   <td style="white-space: nowrap; font-size: 12px; color: var(--text-muted); font-weight: 600;">
                     ${t.data.split('-').reverse().join('/')}
                   </td>
                   <td>
-                    <div style="font-weight: 700; color: var(--text-main); font-size: 13.5px;">
+                    <div style="font-weight: 600; color: var(--text-main); font-size: 13.5px;">
                       ${t.desc}
                     </div>
-                    ${t.recorrenteId ? `<span class="recurring-pill">🔁 Recorrente</span>` : ''}
+                    ${t.recorrenteId ? `<span class="recurring-pill">Recorrente</span>` : ''}
                   </td>
                   <td>
                     <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
@@ -352,17 +351,17 @@ export function openTransactionsModal(user, targetMonth = curMonthKey(), onDataC
                       }
                       ${
                         t.subcategoria
-                          ? `<span class="category-sub-pill">${icon} ${t.subcategoria}</span>`
+                          ? `<span class="category-sub-pill">${rowIcon} ${t.subcategoria}</span>`
                           : ''
                       }
                     </div>
                   </td>
-                  <td style="text-align: right; font-weight: 800; font-size: 13.5px; white-space: nowrap; color: ${isIncome ? 'var(--green)' : 'var(--text-main)'};">
+                  <td style="text-align: right; font-weight: 600; font-size: 13.5px; white-space: nowrap; color: ${isIncome ? 'var(--green)' : 'var(--text-main)'};">
                     ${isIncome ? '+' : '-'} ${fmtCurrencyTx(t.valor, t.moeda)}
                   </td>
                   <td style="text-align: right; white-space: nowrap;">
-                    <button class="btn-action-icon btn-modal-edit-tx" data-id="${t.id}" title="Editar lançamento" style="margin-right: 4px;">✏️</button>
-                    <button class="btn-del btn-modal-del-tx" data-id="${t.id}" title="Excluir lançamento">✕</button>
+                    <button class="btn-action-icon btn-modal-edit-tx" data-id="${t.id}" title="Editar lançamento" style="margin-right: 4px;">${icon('pencil', 16)}</button>
+                    <button class="btn-del btn-modal-del-tx" data-id="${t.id}" title="Excluir lançamento">${icon('x', 18)}</button>
                   </td>
                 </tr>
               `;
@@ -435,8 +434,8 @@ export function openTransactionsModal(user, targetMonth = curMonthKey(), onDataC
       const type = btn.dataset.type;
       const count = updatedCounts[type] !== undefined ? updatedCounts[type] : 0;
       let label = 'Todos';
-      if (type === 'gastos') label = '💸 Gastos';
-      else if (type === 'adicoes') label = '💰 Adições';
+      if (type === 'gastos') label = 'Gastos';
+      else if (type === 'adicoes') label = 'Adições';
       else if (type === 'contafixa') label = 'Conta Fixa';
       else if (type === 'gasto') label = 'Variável';
       else if (type === 'investimento') label = 'Investimento';

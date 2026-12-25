@@ -4,6 +4,7 @@
  * broker accounts, currencies (BRL, USD, EUR, USDT, USDC), allocation notes, and start date.
  */
 
+import { icon } from '../utils/icon.js';
 import { walletService, WALLET_TYPES } from '../services/wallet.js';
 import { cryptoService, SUPPORTED_CRYPTOS } from '../services/crypto.js';
 import { attachCurrencyMask, formatRawToCurrency } from '../utils/mask.js';
@@ -28,10 +29,10 @@ export function openWalletModal(userEmail, walletToEdit = null, onSaved) {
   modal.innerHTML = `
     <div class="profile-modal-card" style="max-width: 460px;">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-        <h3 style="font-size: 17px; font-weight: 800; margin: 0;">
-          ${isEditing ? '✏️ Editar Conta / Aplicação' : '➕ Nova Conta ou Aplicação'}
+        <h3 style="font-size: 17px; font-weight: 600; margin: 0;">
+          ${isEditing ? 'Editar Conta / Aplicação' : 'Nova Conta ou Aplicação'}
         </h3>
-        <button class="badge-modal-close" id="btn-close-wallet-modal" style="position: static;">✕</button>
+        <button class="badge-modal-close" id="btn-close-wallet-modal" style="position: static;">${icon('x', 18)}</button>
       </div>
 
       <p style="font-size: 12.5px; color: var(--text-muted); margin-bottom: 16px; line-height: 1.4;">
@@ -59,7 +60,7 @@ export function openWalletModal(userEmail, walletToEdit = null, onSaved) {
               ${WALLET_TYPES.map(
                 (t) => `
                 <option value="${t.id}" ${t.id === selectedTipo ? 'selected' : ''}>
-                  ${t.icon} ${t.label}
+                  ${t.label}
                 </option>
               `
               ).join('')}
@@ -69,19 +70,19 @@ export function openWalletModal(userEmail, walletToEdit = null, onSaved) {
           <div class="form-field-wrapper">
             <label for="wm-select-moeda">Moeda de Referência</label>
             <select id="wm-select-moeda" class="input">
-              <option value="BRL" ${selectedMoeda === 'BRL' ? 'selected' : ''}>🇧🇷 Real (BRL - R$)</option>
-              <option value="USD" ${selectedMoeda === 'USD' ? 'selected' : ''}>🇺🇸 Dólar (USD - $)</option>
-              <option value="EUR" ${selectedMoeda === 'EUR' ? 'selected' : ''}>🇪🇺 Euro (EUR - €)</option>
-              <option value="USDT" ${selectedMoeda === 'USDT' ? 'selected' : ''}>🪙 Tether (USDT)</option>
-              <option value="USDC" ${selectedMoeda === 'USDC' ? 'selected' : ''}>🪙 USD Coin (USDC)</option>
+              <option value="BRL" ${selectedMoeda === 'BRL' ? 'selected' : ''}>Real (BRL - R$)</option>
+              <option value="USD" ${selectedMoeda === 'USD' ? 'selected' : ''}>Dólar (USD - $)</option>
+              <option value="EUR" ${selectedMoeda === 'EUR' ? 'selected' : ''}>Euro (EUR - €)</option>
+              <option value="USDT" ${selectedMoeda === 'USDT' ? 'selected' : ''}>Tether (USDT)</option>
+              <option value="USDC" ${selectedMoeda === 'USDC' ? 'selected' : ''}>USD Coin (USDC)</option>
             </select>
           </div>
         </div>
 
         <!-- Seção Dinâmica de Criptomoedas (Cotação ao Vivo) -->
         <div id="wm-crypto-section" class="${selectedTipo === 'cripto' ? '' : 'hidden'}" style="margin-bottom: 12px; padding: 12px; background: var(--surface-hover); border: 1px solid var(--border); border-radius: var(--radius-md);">
-          <div style="font-size: 11.5px; font-weight: 800; text-transform: uppercase; color: var(--brand); letter-spacing: 0.04em; margin-bottom: 8px; display: flex; align-items: center; gap: 5px;">
-            <span>🪙</span> Cotação de Mercado em Tempo Real
+          <div style="font-size: 11.5px; font-weight: 600; text-transform: uppercase; color: var(--brand); letter-spacing: 0.04em; margin-bottom: 8px; display: flex; align-items: center; gap: 5px;">
+            Cotação de Mercado em Tempo Real
           </div>
 
           <div class="form-row form-row-crypto">
@@ -210,7 +211,7 @@ export function openWalletModal(userEmail, walletToEdit = null, onSaved) {
 
     const changeBadge = holding.change24h !== undefined ? `
       <span class="crypto-change-pill ${holding.change24h >= 0 ? 'up' : 'down'}">
-        ${holding.change24h >= 0 ? '▲ +' : '▼ '}${holding.change24h}% (24h)
+        ${holding.change24h >= 0 ? '+' : '▼ '}${holding.change24h}% (24h)
       </span>
     ` : '';
 
@@ -219,7 +220,7 @@ export function openWalletModal(userEmail, walletToEdit = null, onSaved) {
         <div style="display: flex; align-items: center; gap: 8px;">
           <img src="${holding.image}" alt="${holding.symbol}" class="crypto-coin-avatar">
           <div>
-            <div style="font-weight: 800; font-size: 13.5px; color: var(--text-main);">${holding.name} (${holding.symbol})</div>
+            <div style="font-weight: 600; font-size: 13.5px; color: var(--text-main);">${holding.name} (${holding.symbol})</div>
             <div style="font-size: 11px; color: var(--text-muted);">
               Cotação do dia: <strong>${unitPriceFmt}</strong>
             </div>
@@ -232,7 +233,7 @@ export function openWalletModal(userEmail, walletToEdit = null, onSaved) {
           ? `
         <div style="margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;">
           <span style="font-size: 11.5px; color: var(--text-muted);">${qty} ${sym} equivalem a:</span>
-          <strong style="font-size: 15px; color: var(--green); font-weight: 900;">${totalFmt}</strong>
+          <strong style="font-size: 15px; color: var(--green); font-weight: 600;">${totalFmt}</strong>
         </div>
       `
           : ''

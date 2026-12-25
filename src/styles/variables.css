@@ -1,99 +1,84 @@
+@font-face { font-family: 'Newsreader'; src: url(/fontes/newsreader.woff2) format('woff2'); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: 'Hanken Grotesk'; src: url(/fontes/hanken-grotesk.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
+
+/* One accent (the app's blue), green and coral only for money in and out. */
 :root {
-  --font: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  
-  /* Light Theme (Default) */
-  --bg-app: #f1f3f5;
-  --surface: #ffffff;
-  --surface-hover: #f1f5f9;
-  --surface-card: #ffffff;
-  --surface-glass: rgba(255, 255, 255, 0.92);
-  --border: #e2e8f0;
-  --border-focus: #3b5bfd;
-  
-  --text-main: #0f172a;
-  --text-muted: #64748b;
+  color-scheme: light;
+  --font: 'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-head: 'Newsreader', Georgia, 'Times New Roman', serif;
+
+  --bg-app: #eaecf5;
+  --surface: #f3f4fb;
+  --surface-hover: #e6e9f5;
+  --surface-card: #fdfdff;
+  --surface-glass: #fdfdff;
+  --well: #dde1f1;
+  --border: #dadeed;
+  --border-strong: #b9c0da;
+  --border-focus: #2c45c9;
+
+  --text-main: #171c36;
+  --text-soft: #3c4362;
+  --text-muted: #5d6482;
   --text-inverse: #ffffff;
 
-  /* Brand and Accent */
-  --brand: #3b5bfd;
-  --brand-light: #eff3ff;
-  --brand-gradient: linear-gradient(135deg, #3b5bfd 0%, #6366f1 50%, #7c3aed 100%);
-  --brand-hover: #2d4ce0;
-  
-  /* Financial status colors */
-  --green: #10b981;
-  --green-bg: #ecfdf5;
-  --green-text: #047857;
-  
-  --red: #ef4444;
-  --red-bg: #fef2f2;
-  --red-text: #b91c1c;
-  
-  --amber: #f59e0b;
-  --amber-bg: #fffbeb;
-  --amber-text: #b45309;
-  
-  --purple: #8b5cf6;
-  --purple-bg: #f5f3ff;
-  --purple-text: #6d28d9;
-  
-  --blue-tag: #0284c7;
-  --blue-tag-bg: #e0f2fe;
+  --brand: #2c45c9;
+  --brand-hover: #2439ac;
+  --brand-light: rgba(44, 69, 201, 0.09);
+  --brand-gradient: #2c45c9;
+  --on-brand: #ffffff;
 
-  /* Shadows & Elevation */
-  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
-  --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.06);
-  --shadow-lg: 0 12px 30px rgba(15, 23, 42, 0.09);
-  --shadow-glow: 0 0 25px rgba(59, 91, 253, 0.3);
-  
-  --radius-sm: 10px;
-  --radius-md: 14px;
-  --radius-lg: 22px;
+  --green: #0d7549; --green-bg: rgba(13, 117, 73, 0.1); --green-text: #0d7549;
+  --red: #b5382a; --red-bg: rgba(181, 56, 42, 0.09); --red-text: #b5382a;
+  --amber: #93590a; --amber-bg: rgba(147, 89, 10, 0.1); --amber-text: #93590a;
+  --purple: #2c45c9; --purple-bg: rgba(44, 69, 201, 0.09); --purple-text: #2c45c9;
+  --blue-tag: #2c45c9; --blue-tag-bg: rgba(44, 69, 201, 0.09);
+
+  --shade: rgba(23, 28, 54, 0.45);
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: 0 18px 50px rgba(23, 28, 54, 0.18);
+  --shadow-glow: none;
+
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
   --radius-full: 9999px;
-  
+
+  --rail: 0px;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-/* Clean, Sleek, High-Legibility Dark Theme */
-[data-theme="dark"] {
-  --bg-app: #0f172a;               /* Slate 900: modern, comfortable backdrop */
-  --surface: #1e293b;              /* Slate 800: clean elevated cards & inputs */
-  --surface-hover: #283548;        /* Slate 750: smooth interactive hover */
-  --surface-card: #182234;         /* Rich Slate Card: stands out clearly */
-  --surface-glass: rgba(24, 34, 52, 0.94); /* Crystal bottom dock & header */
-  --border: #334155;               /* Slate 700: sharp, clean borders */
-  --border-focus: #60a5fa;         /* Crisp vibrant blue focus */
-  
-  --text-main: #f8fafc;            /* Pure slate white: ultra sharp reading */
-  --text-muted: #cbd5e1;           /* Slate 300: high contrast readable secondary */
-  --text-inverse: #0f172a;
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg-app: #12162a;
+  --surface: #232946;
+  --surface-hover: #2b3254;
+  --surface-card: #1a1f38;
+  --surface-glass: #1a1f38;
+  --well: #0d1021;
+  --border: #2b3150;
+  --border-strong: #434b73;
+  --border-focus: #b3c0ff;
 
-  --brand: #4e6efd;
-  --brand-light: rgba(78, 110, 253, 0.22);
-  --brand-gradient: linear-gradient(135deg, #4e6efd 0%, #6366f1 50%, #8b5cf6 100%);
-  --brand-hover: #637ffd;
-  
-  --green: #22c55e;
-  --green-bg: rgba(34, 197, 94, 0.18);
-  --green-text: #4ade80;
-  
-  --red: #f87171;
-  --red-bg: rgba(239, 68, 68, 0.18);
-  --red-text: #fca5a5;
-  
-  --amber: #fbbf24;
-  --amber-bg: rgba(245, 158, 11, 0.18);
-  --amber-text: #fde68a;
-  
-  --purple: #a855f7;
-  --purple-bg: rgba(168, 85, 247, 0.18);
-  --purple-text: #d8b4fe;
-  
-  --blue-tag: #38bdf8;
-  --blue-tag-bg: rgba(56, 189, 248, 0.18);
-  
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
-  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.4);
-  --shadow-lg: 0 14px 35px rgba(0, 0, 0, 0.55);
+  --text-main: #f0f2fc;
+  --text-soft: #c5cbe4;
+  --text-muted: #989fc0;
+  --text-inverse: #12162a;
+
+  --brand: #b3c0ff;
+  --brand-hover: #cbd4ff;
+  --brand-light: rgba(179, 192, 255, 0.13);
+  --brand-gradient: #b3c0ff;
+  --on-brand: #12162a;
+
+  --green: #72d3a5; --green-bg: rgba(114, 211, 165, 0.13); --green-text: #72d3a5;
+  --red: #ff9a8b; --red-bg: rgba(255, 154, 139, 0.13); --red-text: #ff9a8b;
+  --amber: #f0c274; --amber-bg: rgba(240, 194, 116, 0.13); --amber-text: #f0c274;
+  --purple: #b3c0ff; --purple-bg: rgba(179, 192, 255, 0.13); --purple-text: #b3c0ff;
+  --blue-tag: #b3c0ff; --blue-tag-bg: rgba(179, 192, 255, 0.13);
+
+  --shade: rgba(5, 7, 16, 0.68);
+  --shadow-lg: 0 18px 50px rgba(0, 0, 0, 0.5);
 }

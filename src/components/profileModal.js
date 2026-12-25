@@ -1,3 +1,4 @@
+import { icon } from '../utils/icon.js';
 import { gamification } from '../services/gamification.js';
 import { storage } from '../services/storage.js';
 import { showToast } from './toast.js';
@@ -25,8 +26,8 @@ export function openProfileModal(user, profile, onSaved) {
   modal.innerHTML = `
     <div class="profile-modal-card">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-        <h3 style="font-size: 18px; font-weight: 800; margin: 0;">👤 Meu Perfil & Conexões</h3>
-        <button class="badge-modal-close" id="btn-close-pf" style="position: static;">✕</button>
+        <h3 style="font-size: 18px; font-weight: 600; margin: 0;">Meu Perfil & Conexões</h3>
+        <button class="badge-modal-close" id="btn-close-pf" style="position: static;">${icon('x', 18)}</button>
       </div>
 
       <div class="pf-avatar-upload-row">
@@ -34,12 +35,12 @@ export function openProfileModal(user, profile, onSaved) {
           ${
             currentAvatar
               ? `<img src="${currentAvatar}" alt="Avatar" style="width:100%; height:100%; object-fit:cover; border-radius:50%;">`
-              : `<span style="font-size: 28px; font-weight:800; color:#fff;">${(currentProfile.nome || user.name || 'U')[0].toUpperCase()}</span>`
+              : `<span style="font-size: 28px; font-weight: 600; color:#fff;">${(currentProfile.nome || user.name || 'U')[0].toUpperCase()}</span>`
           }
         </div>
         <div style="flex: 1;">
           <label class="btn btn-secondary btn-sm" style="cursor: pointer; display: inline-flex; margin-bottom: 6px;">
-            📸 Alterar Foto de Perfil
+            ${icon('camera', 16)} Alterar Foto de Perfil
             <input type="file" id="input-avatar-file" accept="image/*" style="display:none;">
           </label>
           <div style="font-size: 11.5px; color: var(--text-muted);">Suporta PNG, JPG ou fotos tiradas pelo celular.</div>
@@ -58,7 +59,7 @@ export function openProfileModal(user, profile, onSaved) {
         </div>
 
         <div style="margin: 20px 0 10px;">
-          <h4 style="font-size: 13.5px; font-weight: 700; color: var(--text-main); margin-bottom: 4px;">🔗 Suas Redes Sociais</h4>
+          <h4 style="font-size: 13.5px; font-weight: 600; color: var(--text-main); margin-bottom: 4px;">Suas Redes Sociais</h4>
           <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;">Conecte seus perfis para compartilhar conquistas e evolução com um clique.</p>
         </div>
 
@@ -94,11 +95,11 @@ export function openProfileModal(user, profile, onSaved) {
 
         <div style="margin: 18px 0 14px; padding: 12px 14px; background: var(--brand-light); border-radius: var(--radius-sm); border: 1px solid rgba(59, 91, 253, 0.25); display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
           <div>
-            <strong style="font-size: 13px; color: var(--text-main); display: block;">📊 Dossiê Financeiro Executivo</strong>
+            <strong style="font-size: 13px; color: var(--text-main); display: block;">Dossiê Financeiro Executivo</strong>
             <span style="font-size: 11.5px; color: var(--text-muted);">Baixe seu relatório completo com gráficos em PDF/HTML</span>
           </div>
-          <button type="button" id="btn-modal-open-report" class="btn btn-primary btn-xs" style="font-weight: 700;">
-            📥 Baixar Relatório
+          <button type="button" id="btn-modal-open-report" class="btn btn-primary btn-xs" style="font-weight: 600;">
+            ${icon('download', 16)} Baixar Relatório
           </button>
         </div>
 

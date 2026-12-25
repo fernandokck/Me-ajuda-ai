@@ -3,7 +3,8 @@
  * Allows creating and updating debts, calculating installments and total balances in real time.
  */
 
-import { debtService, DEBT_CATEGORIES, getDebtCategoryIcon } from '../services/debt.js';
+import { icon, catIcon } from '../utils/icon.js';
+import { debtService, DEBT_CATEGORIES } from '../services/debt.js';
 import { fmtBRL, todayKey } from '../services/finance.js';
 import { attachCurrencyMask, formatRawToCurrency } from '../utils/mask.js';
 import { showToast } from './toast.js';
@@ -29,10 +30,10 @@ export function openDebtEditModal(userEmail, debtToEdit = null, onSaved) {
   modal.innerHTML = `
     <div class="profile-modal-card" style="max-width: 480px;">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
-        <h3 style="font-size: 17px; font-weight: 800; margin: 0;">
-          ${isEditing ? '✏️ Editar Pagamento Pendente' : '➕ Novo Pagamento Pendente'}
+        <h3 style="font-size: 17px; font-weight: 600; margin: 0;">
+          ${isEditing ? 'Editar Pagamento Pendente' : 'Novo Pagamento Pendente'}
         </h3>
-        <button class="badge-modal-close" id="btn-close-debt-edit-modal" style="position: static;">✕</button>
+        <button class="badge-modal-close" id="btn-close-debt-edit-modal" style="position: static;">${icon('x', 18)}</button>
       </div>
 
       <p style="font-size: 12.5px; color: var(--text-muted); margin-bottom: 16px; line-height: 1.45;">
@@ -59,7 +60,7 @@ export function openDebtEditModal(userEmail, debtToEdit = null, onSaved) {
             ${DEBT_CATEGORIES.map(
               (c) => `
               <option value="${c}" ${c === selectedCat ? 'selected' : ''}>
-                ${getDebtCategoryIcon(c)} ${c}
+                ${catIcon(c)} ${c}
               </option>
             `
             ).join('')}
@@ -173,7 +174,7 @@ export function openDebtEditModal(userEmail, debtToEdit = null, onSaved) {
           </div>
           <div class="debt-calc-preview-row">
             <span>Progresso da Quitação:</span>
-            <span id="dm-prev-progresso" style="font-weight: 700;">0 de 12 (0%)</span>
+            <span id="dm-prev-progresso" style="font-weight: 600;">0 de 12 (0%)</span>
           </div>
         </div>
 

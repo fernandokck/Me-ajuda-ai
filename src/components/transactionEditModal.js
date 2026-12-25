@@ -4,10 +4,10 @@
  * without having to delete and recreate it.
  */
 
+import { icon } from '../utils/icon.js';
 import {
   finance,
-  CATEGORIES,
-  getCategoryIcon
+  CATEGORIES
 } from '../services/finance.js';
 import { attachCurrencyMask, formatRawToCurrency } from '../utils/mask.js';
 import { showToast } from './toast.js';
@@ -31,10 +31,10 @@ export function openTransactionEditModal(user, transaction, onSaved) {
   modal.innerHTML = `
     <div class="profile-modal-card" style="max-width: 440px;">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-        <h3 style="font-size: 17px; font-weight: 800; margin: 0; color: var(--text-main);">
-          ✏️ Editar Lançamento
+        <h3 style="font-size: 17px; font-weight: 600; margin: 0; color: var(--text-main);">
+          ${icon('pencil', 16)} Editar Lançamento
         </h3>
-        <button class="badge-modal-close" id="btn-close-tx-edit-modal" style="position: static;">✕</button>
+        <button class="badge-modal-close" id="btn-close-tx-edit-modal" style="position: static;">${icon('x', 18)}</button>
       </div>
 
       <p style="font-size: 12.5px; color: var(--text-muted); margin-bottom: 16px; line-height: 1.4;">
@@ -92,9 +92,9 @@ export function openTransactionEditModal(user, transaction, onSaved) {
           <div class="form-field-wrapper" style="grid-column: 1 / -1;">
             <label for="edit-tx-moeda">Moeda</label>
             <select id="edit-tx-moeda" class="input">
-              <option value="BRL" ${curMoeda === 'BRL' ? 'selected' : ''}>🇧🇷 Real Brasileiro (BRL - R$)</option>
-              <option value="USD" ${curMoeda === 'USD' ? 'selected' : ''}>🇺🇸 Dólar Americano (USD - $)</option>
-              <option value="EUR" ${curMoeda === 'EUR' ? 'selected' : ''}>🇪🇺 Euro (EUR - €)</option>
+              <option value="BRL" ${curMoeda === 'BRL' ? 'selected' : ''}>Real Brasileiro (BRL - R$)</option>
+              <option value="USD" ${curMoeda === 'USD' ? 'selected' : ''}>Dólar Americano (USD - $)</option>
+              <option value="EUR" ${curMoeda === 'EUR' ? 'selected' : ''}>Euro (EUR - €)</option>
             </select>
           </div>
         </div>
@@ -147,7 +147,7 @@ export function openTransactionEditModal(user, transaction, onSaved) {
 
     if (cats.length > 0) {
       selectSubcat.innerHTML = cats
-        .map((c) => `<option value="${c}" ${c === curSubcat ? 'selected' : ''}>${getCategoryIcon(c)} ${c}</option>`)
+        .map((c) => `<option value="${c}" ${c === curSubcat ? 'selected' : ''}>${c}</option>`)
         .join('');
     }
   }

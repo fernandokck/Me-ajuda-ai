@@ -1,3 +1,4 @@
+import { icon } from '../utils/icon.js';
 /**
  * Toast Notification Component
  */
@@ -13,16 +14,11 @@ export function showToast(message, type = 'info') {
   const toast = document.createElement('div');
   toast.className = `toast toast-${type}`;
 
-  const iconMap = {
-    success: '✅',
-    error: '⚠️',
-    info: 'ℹ️'
-  };
-
-  toast.innerHTML = `
-    <span>${iconMap[type] || '✨'}</span>
-    <span>${message}</span>
-  `;
+  toast.setAttribute('role', type === 'error' ? 'alert' : 'status');
+  toast.innerHTML = icon({ success: 'check', error: 'alert' }[type] || 'info', 20);
+  const text = document.createElement('span');
+  text.textContent = message;
+  toast.appendChild(text);
 
   container.appendChild(toast);
 

@@ -5,8 +5,9 @@
  * recurring commitments, wealth allocation, and personalized AI action plan.
  */
 
+import { icon, catIcon } from '../utils/icon.js';
 import Chart from 'chart.js/auto';
-import { finance, fmtBRL, monthKey, curMonthKey, monthLabel, prevMonthKey, getCategoryIcon } from '../services/finance.js';
+import { finance, fmtBRL, monthKey, curMonthKey, monthLabel, prevMonthKey } from '../services/finance.js';
 import { gamification, computeLevelInfo } from '../services/gamification.js';
 import { scoreEngine } from '../services/score.js';
 import { budgetService } from '../services/budget.js';
@@ -38,7 +39,7 @@ export function openFinancialReportModal(user) {
   const userObj = user || {};
   const userEmail = (userObj.email || (typeof user === 'string' ? user : '')).trim().toLowerCase();
   const profile = gamification.getProfile(userEmail) || {};
-  const badge = profile.badge || { nome: 'Iniciante', icone: '🌱', cor: '#8b5cf6', desc: 'Em início de jornada financeira.' };
+  const badge = profile.badge || { nome: 'Iniciante', icone: '🚀', cor: '#8b5cf6', desc: 'Em início de jornada financeira.' };
   const scoreData = scoreEngine.calculateScore(userEmail);
   const achievements = gamification.calculateAchievements(userEmail);
   const levelInfo = computeLevelInfo(achievements.unlockedCount, achievements.totalCount);
@@ -91,7 +92,6 @@ export function openFinancialReportModal(user) {
       <!-- Sticky Action Control Bar -->
       <div class="report-action-bar no-print">
         <div class="report-action-left">
-          <div class="report-action-icon">📊</div>
           <div>
             <h3 class="report-action-title">Relatório Financeiro Executivo</h3>
             <div class="report-action-subtitle">Dossiê completo consolidado · ${monthLabel(targetMonth)}</div>
@@ -100,15 +100,15 @@ export function openFinancialReportModal(user) {
 
         <div class="report-action-buttons">
           <button id="btn-print-report" class="btn btn-primary btn-sm" title="Imprimir ou Salvar em PDF">
-            🖨️ Imprimir / Salvar PDF
+            ${icon('printer', 16)} Imprimir / Salvar PDF
           </button>
           <button id="btn-download-html-report" class="btn btn-secondary btn-sm" title="Baixar arquivo HTML autônomo">
-            📥 Baixar HTML
+            ${icon('download', 16)} Baixar HTML
           </button>
           <button id="btn-export-csv-report" class="btn btn-secondary btn-sm" title="Baixar dados em planilha CSV">
-            📑 Exportar CSV
+            Exportar CSV
           </button>
-          <button id="btn-close-report-modal" class="badge-modal-close" style="position: static;" title="Fechar">✕</button>
+          <button id="btn-close-report-modal" class="badge-modal-close" style="position: static;" title="Fechar">${icon('x', 18)}</button>
         </div>
       </div>
 
@@ -119,7 +119,6 @@ export function openFinancialReportModal(user) {
         <div class="report-header-banner">
           <div class="report-header-top">
             <div class="report-brand">
-              <span class="report-brand-logo">🤝</span>
               <div>
                 <h1 class="report-brand-title">Me ajuda aí Finanças</h1>
                 <p class="report-brand-tagline">Relatório Executivo de Diagnóstico & Performance Financeira</p>
@@ -167,7 +166,6 @@ export function openFinancialReportModal(user) {
               </div>
 
               <div class="report-badge-chip" style="border-color: var(--brand); background: var(--brand-light);">
-                <span class="report-badge-icon">💎</span>
                 <div>
                   <div class="report-badge-tag">Gamificação</div>
                   <strong class="report-badge-name" style="color: var(--brand);">${levelInfo.nome} (${achievements.unlockedCount}/${achievements.totalCount})</strong>
@@ -188,31 +186,31 @@ export function openFinancialReportModal(user) {
         <!-- SECTION 1: EXECUTIVE KPIS & SUMMARY -->
         <div class="report-section">
           <div class="report-section-header">
-            <h2 class="report-section-title">📌 1. Sumário Executivo & Indicadores do Mês</h2>
+            <h2 class="report-section-title">1. Sumário Executivo & Indicadores do Mês</h2>
             <span class="report-section-kicker">Visão Consolidada</span>
           </div>
 
           <div class="report-kpi-grid">
             <div class="report-kpi-card kpi-green">
-              <span class="report-kpi-lbl">🟢 Receitas Totais</span>
+              <span class="report-kpi-lbl">Receitas Totais</span>
               <div class="report-kpi-val">${fmtBRL(kpis.receita)}</div>
               <div class="report-kpi-sub">Salário: ${fmtBRL(kpis.salario)} · Extras: ${fmtBRL(kpis.freelance)}</div>
             </div>
 
             <div class="report-kpi-card kpi-red">
-              <span class="report-kpi-lbl">🔴 Despesas Totais</span>
+              <span class="report-kpi-lbl">Despesas Totais</span>
               <div class="report-kpi-val">${fmtBRL(kpis.despesa)}</div>
               <div class="report-kpi-sub">Fixas: ${fmtBRL(kpis.contafixa)} · Variáveis: ${fmtBRL(kpis.gastoVariavel)}</div>
             </div>
 
             <div class="report-kpi-card kpi-purple">
-              <span class="report-kpi-lbl">🟣 Aportes & Investimentos</span>
+              <span class="report-kpi-lbl">Aportes & Investimentos</span>
               <div class="report-kpi-val">${fmtBRL(kpis.invest)}</div>
               <div class="report-kpi-sub">${investRate}% da renda aportada no período</div>
             </div>
 
             <div class="report-kpi-card kpi-brand">
-              <span class="report-kpi-lbl">💎 Saldo Líquido do Mês</span>
+              <span class="report-kpi-lbl">Saldo Líquido do Mês</span>
               <div class="report-kpi-val" style="color: ${kpis.saldo >= 0 ? 'var(--green)' : 'var(--red)'};">
                 ${fmtBRL(kpis.saldo)}
               </div>
@@ -224,27 +222,27 @@ export function openFinancialReportModal(user) {
           <div class="report-kpi-dual-row">
             <div class="report-dual-card">
               <div class="report-dual-head">
-                <span class="report-dual-title">🏦 Patrimônio Total em Carteiras</span>
+                <span class="report-dual-title">Patrimônio Total em Carteiras</span>
                 <strong class="report-dual-badge">${wallets.length} Contas / Ativos</strong>
               </div>
               <div class="report-dual-val">${fmtCurrency(walletSummary.totalApproxBRL, 'BRL')}</div>
               <div class="report-dual-breakdown">
-                <span>🇧🇷 BRL: ${fmtCurrency(walletSummary.byCurrency.BRL, 'BRL')}</span>
-                <span>🇺🇸 USD: ${fmtCurrency(walletSummary.byCurrency.USD + walletSummary.byCurrency.USDT + walletSummary.byCurrency.USDC, 'USD')}</span>
-                <span>🇪🇺 EUR: ${fmtCurrency(walletSummary.byCurrency.EUR, 'EUR')}</span>
+                <span>BRL: ${fmtCurrency(walletSummary.byCurrency.BRL, 'BRL')}</span>
+                <span>USD: ${fmtCurrency(walletSummary.byCurrency.USD + walletSummary.byCurrency.USDT + walletSummary.byCurrency.USDC, 'USD')}</span>
+                <span>EUR: ${fmtCurrency(walletSummary.byCurrency.EUR, 'EUR')}</span>
               </div>
             </div>
 
             <div class="report-dual-card">
               <div class="report-dual-head">
-                <span class="report-dual-title">🎯 Meta de Economia Anual</span>
+                <span class="report-dual-title">Meta de Economia Anual</span>
                 <strong class="report-dual-badge" style="color: var(--green);">${yearlySavings.pct}% Conquistado</strong>
               </div>
               <div class="report-dual-val">${fmtBRL(yearlySavings.totalAccumulated)} <span style="font-size: 14px; font-weight:600; color: var(--text-muted);">de ${profile.meta ? fmtBRL(profile.meta) : 'R$ 0,00'}</span></div>
               <div class="report-dual-progress">
                 <div class="report-dual-bar" style="width: ${yearlySavings.pct}%;"></div>
               </div>
-              <div class="report-dual-sub">${yearlySavings.remainingToNextMilestone > 0 ? `Faltam ${fmtBRL(yearlySavings.remainingToNextMilestone)} para o próximo marco (${yearlySavings.nextMilestonePct}%)` : '🎉 Meta anual cumprida com sucesso!'}</div>
+              <div class="report-dual-sub">${yearlySavings.remainingToNextMilestone > 0 ? `Faltam ${fmtBRL(yearlySavings.remainingToNextMilestone)} para o próximo marco (${yearlySavings.nextMilestonePct}%)` : 'Meta anual cumprida com sucesso!'}</div>
             </div>
           </div>
         </div>
@@ -252,7 +250,7 @@ export function openFinancialReportModal(user) {
         <!-- SECTION 2: PERFORMANCE CHARTS (GRÁFICOS DE DESEMPENHO) -->
         <div class="report-section">
           <div class="report-section-header">
-            <h2 class="report-section-title">📈 2. Gráficos de Desempenho & Evolução Histórica</h2>
+            <h2 class="report-section-title">2. Gráficos de Desempenho & Evolução Histórica</h2>
             <span class="report-section-kicker">Análise Visual</span>
           </div>
 
@@ -260,7 +258,7 @@ export function openFinancialReportModal(user) {
             <!-- Chart 1: Evolution -->
             <div class="report-chart-box">
               <div class="report-chart-head">
-                <span class="report-chart-title">📊 Evolução Mensal (Receitas vs Despesas vs Investimentos)</span>
+                <span class="report-chart-title">Evolução Mensal (Receitas vs Despesas vs Investimentos)</span>
                 <span class="report-chart-sub">Últimos meses registrados</span>
               </div>
               <div class="report-chart-canvas-wrap">
@@ -271,7 +269,7 @@ export function openFinancialReportModal(user) {
             <!-- Chart 2: Category Breakdown -->
             <div class="report-chart-box">
               <div class="report-chart-head">
-                <span class="report-chart-title">🍩 Composição de Despesas por Categoria</span>
+                <span class="report-chart-title">Composição de Despesas por Categoria</span>
                 <span class="report-chart-sub">${monthLabel(targetMonth)}</span>
               </div>
               <div class="report-chart-canvas-wrap">
@@ -284,7 +282,7 @@ export function openFinancialReportModal(user) {
           <div class="report-charts-grid" style="margin-top: 16px;">
             <div class="report-chart-box">
               <div class="report-chart-head">
-                <span class="report-chart-title">🎯 Raio-X dos 4 Pilares do Score Financeiro</span>
+                <span class="report-chart-title">Raio-X dos 4 Pilares do Score Financeiro</span>
                 <span class="report-chart-sub">Avaliação dos hábitos e consistência</span>
               </div>
               <div class="report-chart-canvas-wrap">
@@ -294,7 +292,7 @@ export function openFinancialReportModal(user) {
 
             <div class="report-chart-box" style="display: flex; flex-direction: column; justify-content: center;">
               <div class="report-chart-head">
-                <span class="report-chart-title">📋 Detalhamento dos Pilares de Pontuação</span>
+                <span class="report-chart-title">Detalhamento dos Pilares de Pontuação</span>
                 <span class="report-chart-sub">Total: <strong>${scoreData.score} / 1000 pontos</strong></span>
               </div>
               <div class="report-factors-list">
@@ -322,7 +320,7 @@ export function openFinancialReportModal(user) {
         <!-- SECTION 3: CATEGORY ANALYSIS & BUDGET GOALS -->
         <div class="report-section page-break-before">
           <div class="report-section-header">
-            <h2 class="report-section-title">🏷️ 3. Detalhamento de Despesas por Categoria & Metas</h2>
+            <h2 class="report-section-title">3. Detalhamento de Despesas por Categoria & Metas</h2>
             <span class="report-section-kicker">Distribuição de Gastos</span>
           </div>
 
@@ -353,11 +351,11 @@ export function openFinancialReportModal(user) {
                       if (budgetItem) {
                         limitStr = fmtBRL(budgetItem.limit);
                         if (budgetItem.status === 'exceeded') {
-                          statusPill = `<span class="report-status-badge danger">⚠️ Excedido (${budgetItem.pct}%)</span>`;
+                          statusPill = `<span class="report-status-badge danger">Excedido (${budgetItem.pct}%)</span>`;
                         } else if (budgetItem.status === 'warning') {
-                          statusPill = `<span class="report-status-badge warning">⚡ Atenção (${budgetItem.pct}%)</span>`;
+                          statusPill = `<span class="report-status-badge warning">Atenção (${budgetItem.pct}%)</span>`;
                         } else {
-                          statusPill = `<span class="report-status-badge success">✅ No Limite (${budgetItem.pct}%)</span>`;
+                          statusPill = `<span class="report-status-badge success">No Limite (${budgetItem.pct}%)</span>`;
                         }
                       }
 
@@ -365,12 +363,12 @@ export function openFinancialReportModal(user) {
                       <tr>
                         <td>
                           <span class="report-cat-cell">
-                            <span class="report-cat-icon">${getCategoryIcon(cat.category)}</span>
+                            <span class="report-cat-icon">${catIcon(cat.category)}</span>
                             <strong>${cat.category}</strong>
                           </span>
                         </td>
                         <td style="text-align: center;">${cat.count}</td>
-                        <td style="text-align: right; font-weight: 700;">${fmtBRL(cat.total)}</td>
+                        <td style="text-align: right; font-weight: 600;">${fmtBRL(cat.total)}</td>
                         <td style="text-align: right;">${pct}%</td>
                         <td style="text-align: right;">${limitStr}</td>
                         <td style="text-align: center;">${statusPill}</td>
@@ -388,7 +386,7 @@ export function openFinancialReportModal(user) {
         <!-- SECTION 4: RECURRING EXPENSES & WEALTH ASSETS -->
         <div class="report-section">
           <div class="report-section-header">
-            <h2 class="report-section-title">🔁 4. Contas Recorrentes & Posição de Carteiras</h2>
+            <h2 class="report-section-title">4. Contas Recorrentes & Posição de Carteiras</h2>
             <span class="report-section-kicker">Compromissos e Alocação</span>
           </div>
 
@@ -396,7 +394,7 @@ export function openFinancialReportModal(user) {
             <!-- Recurring rules table -->
             <div class="report-table-box">
               <div class="report-table-box-head">
-                <span class="report-table-box-title">🔁 Contas Fixas & Recorrências</span>
+                <span class="report-table-box-title">Contas Fixas & Recorrências</span>
                 <span class="report-table-box-count">${recurringList.length} ativas</span>
               </div>
               ${
@@ -419,8 +417,8 @@ export function openFinancialReportModal(user) {
                       <tr>
                         <td><strong>${r.desc || r.descricao}</strong></td>
                         <td>Dia ${r.diaVencimento || 1}</td>
-                        <td>${r.subcategoria ? `${getCategoryIcon(r.subcategoria)} ${r.subcategoria}` : 'Fixa'}</td>
-                        <td style="text-align: right; font-weight: 700; color: var(--red);">${fmtBRL(Number(r.valor))}</td>
+                        <td>${r.subcategoria ? `${catIcon(r.subcategoria)} ${r.subcategoria}` : 'Fixa'}</td>
+                        <td style="text-align: right; font-weight: 600; color: var(--red);">${fmtBRL(Number(r.valor))}</td>
                       </tr>
                     `
                       )
@@ -434,7 +432,7 @@ export function openFinancialReportModal(user) {
             <!-- Wallets table -->
             <div class="report-table-box">
               <div class="report-table-box-head">
-                <span class="report-table-box-title">🏦 Posição de Carteiras & Saldos</span>
+                <span class="report-table-box-title">Posição de Carteiras & Saldos</span>
                 <span class="report-table-box-count">${wallets.length} contas</span>
               </div>
               ${
@@ -458,7 +456,7 @@ export function openFinancialReportModal(user) {
                         <td><strong>${w.nome}</strong></td>
                         <td><span class="report-tag">${w.tipo || 'Conta'}</span></td>
                         <td>${w.moeda || 'BRL'}</td>
-                        <td style="text-align: right; font-weight: 700; color: var(--green);">${fmtCurrency(w.saldo, w.moeda)}</td>
+                        <td style="text-align: right; font-weight: 600; color: var(--green);">${fmtCurrency(w.saldo, w.moeda)}</td>
                       </tr>
                     `
                       )
@@ -474,25 +472,25 @@ export function openFinancialReportModal(user) {
         <!-- SECTION 5: AI DIAGNOSTIC & STRATEGIC 3-PHASE ACTION PLAN -->
         <div class="report-section">
           <div class="report-section-header">
-            <h2 class="report-section-title">🧠 5. Diagnóstico Comportamental & Plano de Ação Estratégico</h2>
+            <h2 class="report-section-title">5. Diagnóstico Comportamental & Plano de Ação Estratégico</h2>
             <span class="report-section-kicker">Recomendações da IA Financeira</span>
           </div>
 
           <div class="report-diagnostic-summary-grid">
             <div class="report-diag-card">
-              <span class="report-diag-lbl">⚠️ Maior Desafio Declarado</span>
+              <span class="report-diag-lbl">Maior Desafio Declarado</span>
               <div class="report-diag-val">${profile.dificuldade || 'Organização geral das contas'}</div>
             </div>
             <div class="report-diag-card">
-              <span class="report-diag-lbl">📊 Sobra no Fim do Mês (0 a 10)</span>
+              <span class="report-diag-lbl">Sobra no Fim do Mês (0 a 10)</span>
               <div class="report-diag-val">${profile.sobra !== undefined && profile.sobra !== null ? profile.sobra : '—'} / 10</div>
             </div>
             <div class="report-diag-card">
-              <span class="report-diag-lbl">🔍 Clareza sobre Gastos</span>
+              <span class="report-diag-lbl">${icon('search', 16)} Clareza sobre Gastos</span>
               <div class="report-diag-val">${profile.sabeParaOnde || 'Em evolução'}</div>
             </div>
             <div class="report-diag-card">
-              <span class="report-diag-lbl">🌱 Conhecimento em Investimentos</span>
+              <span class="report-diag-lbl">Conhecimento em Investimentos</span>
               <div class="report-diag-val">${profile.sabeInvestir || 'Iniciante'}</div>
             </div>
           </div>
@@ -500,8 +498,8 @@ export function openFinancialReportModal(user) {
           <!-- 3-Phase Action Plan -->
           <div class="report-action-plan-grid">
             <div class="report-plan-card phase-1">
-              <div class="report-plan-badge">FASE 1 · PRÓXIMOS 30 DIAS</div>
-              <h4 class="report-plan-title">🛡️ Blindagem & Controle Imediato</h4>
+              <div class="report-plan-badge">Fase 1 · próximos 30 dias</div>
+              <h4 class="report-plan-title">Blindagem & Controle Imediato</h4>
               <ul class="report-plan-list">
                 <li>Defina tetos de gastos nas categorias mais sensíveis (ex: Lanches, Compras, Supermercado).</li>
                 <li>Mantenha 100% dos lançamentos diários registrados no app para não perder pequenos vazamentos.</li>
@@ -510,8 +508,8 @@ export function openFinancialReportModal(user) {
             </div>
 
             <div class="report-plan-card phase-2">
-              <div class="report-plan-badge">FASE 2 · 90 DIAS</div>
-              <h4 class="report-plan-title">🏦 Reserva de Emergência</h4>
+              <div class="report-plan-badge">Fase 2 · 90 dias</div>
+              <h4 class="report-plan-title">Reserva de Emergência</h4>
               <ul class="report-plan-list">
                 <li>Direcione no mínimo 10% a 15% de cada receita diretamente para uma conta de alta liquidez (CDB 100% CDI).</li>
                 <li>Revise assinaturas e serviços de TV/Internet/Celular para renegociar tarifas e planos.</li>
@@ -520,8 +518,8 @@ export function openFinancialReportModal(user) {
             </div>
 
             <div class="report-plan-card phase-3">
-              <div class="report-plan-badge">FASE 3 · 180+ DIAS</div>
-              <h4 class="report-plan-title">🚀 Expansão de Patrimônio</h4>
+              <div class="report-plan-badge">Fase 3 · 180+ dias</div>
+              <h4 class="report-plan-title">Expansão de Patrimônio</h4>
               <ul class="report-plan-list">
                 <li>Com a reserva construída, diversifique em Renda Fixa e ativos de valorização (FIIs, Ações ou Dólar).</li>
                 <li>Automatize seus aportes mensais no início do mês ("Pague-se Primeiro").</li>
@@ -852,7 +850,7 @@ function downloadStandaloneHtmlReport(user, profile, data) {
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
     :root {
-      --font: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      --font: 'Hanken Grotesk', system-ui, -apple-system, sans-serif;
       --bg: #f8fafc;
       --card: #ffffff;
       --border: #e2e8f0;
@@ -894,7 +892,7 @@ function downloadStandaloneHtmlReport(user, profile, data) {
     }
     .brand { display: flex; align-items: center; gap: 12px; }
     .brand-icon { font-size: 34px; }
-    .brand-title { font-size: 22px; font-weight: 800; color: var(--text); }
+    .brand-title { font-size: 22px; font-weight: 600; color: var(--text); }
     .brand-sub { font-size: 13px; color: var(--muted); }
     .meta-box {
       background: var(--bg);
@@ -921,7 +919,7 @@ function downloadStandaloneHtmlReport(user, profile, data) {
       width: 46px; height: 46px; border-radius: 50%;
       background: var(--brand); color: #fff;
       display: flex; align-items: center; justify-content: center;
-      font-size: 20px; font-weight: 800;
+      font-size: 20px; font-weight: 600;
     }
     .chips-row { display: flex; gap: 8px; flex-wrap: wrap; }
     .chip {
@@ -930,7 +928,7 @@ function downloadStandaloneHtmlReport(user, profile, data) {
       border-radius: 999px;
       padding: 6px 12px;
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 600;
       display: inline-flex;
       align-items: center;
       gap: 6px;
@@ -951,12 +949,12 @@ function downloadStandaloneHtmlReport(user, profile, data) {
     .kpi-card.green { border-top-color: var(--green); }
     .kpi-card.red { border-top-color: var(--red); }
     .kpi-card.purple { border-top-color: var(--purple); }
-    .kpi-lbl { font-size: 11.5px; font-weight: 700; text-transform: uppercase; color: var(--muted); }
-    .kpi-val { font-size: 24px; font-weight: 900; margin: 4px 0 2px; }
+    .kpi-lbl { font-size: 11.5px; font-weight: 600; text-transform: uppercase; color: var(--muted); }
+    .kpi-val { font-size: 24px; font-weight: 600; margin: 4px 0 2px; }
     .kpi-sub { font-size: 11.5px; color: var(--muted); }
     
     .section-title {
-      font-size: 16px; font-weight: 800; margin: 28px 0 14px;
+      font-size: 16px; font-weight: 600; margin: 28px 0 14px;
       display: flex; align-items: center; justify-content: space-between;
       border-bottom: 1px solid var(--border); padding-bottom: 8px;
     }
@@ -967,10 +965,10 @@ function downloadStandaloneHtmlReport(user, profile, data) {
       padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left;
     }
     th {
-      background: var(--bg); font-weight: 700; color: var(--muted); font-size: 11.5px; text-transform: uppercase;
+      background: var(--bg); font-weight: 600; color: var(--muted); font-size: 11.5px; text-transform: uppercase;
     }
     .status-pill {
-      font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+      font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
     }
     .plan-grid {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-top: 14px;
@@ -978,8 +976,8 @@ function downloadStandaloneHtmlReport(user, profile, data) {
     .plan-box {
       border: 1px solid var(--border); border-radius: 14px; padding: 16px; background: var(--bg);
     }
-    .plan-badge { font-size: 10.5px; font-weight: 800; color: var(--brand); text-transform: uppercase; margin-bottom: 4px; }
-    .plan-box h4 { font-size: 14px; font-weight: 800; margin-bottom: 8px; }
+    .plan-badge { font-size: 10.5px; font-weight: 600; color: var(--brand); text-transform: uppercase; margin-bottom: 4px; }
+    .plan-box h4 { font-size: 14px; font-weight: 600; margin-bottom: 8px; }
     .plan-box ul { padding-left: 18px; font-size: 12px; color: var(--muted); line-height: 1.6; }
     .footer {
       margin-top: 32px; padding-top: 18px; border-top: 1px solid var(--border);
@@ -996,7 +994,6 @@ function downloadStandaloneHtmlReport(user, profile, data) {
     <!-- Header -->
     <div class="header">
       <div class="brand">
-        <div class="brand-icon">🤝</div>
         <div>
           <div class="brand-title">Me ajuda aí Finanças</div>
           <div class="brand-sub">Relatório Executivo & Diagnóstico Pessoal</div>
@@ -1014,14 +1011,14 @@ function downloadStandaloneHtmlReport(user, profile, data) {
       <div class="user-info">
         <div class="user-avatar">${userName[0].toUpperCase()}</div>
         <div>
-          <div style="font-size: 17px; font-weight: 800;">${userName}</div>
+          <div style="font-size: 17px; font-weight: 600;">${userName}</div>
           <div style="font-size: 12.5px; color: var(--muted);">${userEmail || 'Usuário Local'} · Faixa: ${profile.faixa || '—'}</div>
         </div>
       </div>
       <div class="chips-row">
         <span class="chip">${badge.icone} ${badge.nome}</span>
-        <span class="chip">💎 Score ${scoreData.score} pts</span>
-        <span class="chip">🏆 Nível ${levelInfo.nome}</span>
+        <span class="chip">Score ${scoreData.score} pts</span>
+        <span class="chip">Nível ${levelInfo.nome}</span>
       </div>
     </div>
 
@@ -1051,7 +1048,7 @@ function downloadStandaloneHtmlReport(user, profile, data) {
 
     <!-- Category Table -->
     <div class="section-title">
-      <span>🏷️ Despesas por Categoria (${monthLabel(targetMonth)})</span>
+      <span>Despesas por Categoria (${monthLabel(targetMonth)})</span>
       <span style="font-size: 12px; color: var(--muted); font-weight: 600;">Total: ${fmtBRL(kpis.despesa)}</span>
     </div>
     <table>
@@ -1071,8 +1068,8 @@ function downloadStandaloneHtmlReport(user, profile, data) {
                   const pct = kpis.despesa > 0 ? ((cat.total / kpis.despesa) * 100).toFixed(1) : '0.0';
                   return `
             <tr>
-              <td>${getCategoryIcon(cat.category)} <strong>${cat.category}</strong> (${cat.count} lançamentos)</td>
-              <td style="text-align: right; font-weight: 700;">${fmtBRL(cat.total)}</td>
+              <td>${catIcon(cat.category)} <strong>${cat.category}</strong> (${cat.count} lançamentos)</td>
+              <td style="text-align: right; font-weight: 600;">${fmtBRL(cat.total)}</td>
               <td style="text-align: right;">${pct}%</td>
             </tr>
           `;
@@ -1084,11 +1081,11 @@ function downloadStandaloneHtmlReport(user, profile, data) {
 
     <!-- Recurring & Wallets -->
     <div class="section-title">
-      <span>🔁 Compromissos Recorrentes & Carteiras</span>
+      <span>Compromissos Recorrentes & Carteiras</span>
     </div>
     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
       <div>
-        <h4 style="font-size: 13px; font-weight: 800; margin-bottom: 6px;">Contas Recorrentes (${recurringList.length})</h4>
+        <h4 style="font-size: 13px; font-weight: 600; margin-bottom: 6px;">Contas Recorrentes (${recurringList.length})</h4>
         <table>
           <thead>
             <tr><th>Descrição</th><th>Venc.</th><th style="text-align:right;">Valor</th></tr>
@@ -1103,7 +1100,7 @@ function downloadStandaloneHtmlReport(user, profile, data) {
               <tr>
                 <td>${r.desc || r.descricao}</td>
                 <td>Dia ${r.diaVencimento || 1}</td>
-                <td style="text-align:right; font-weight:700; color:var(--red);">${fmtBRL(Number(r.valor))}</td>
+                <td style="text-align:right; font-weight: 600; color:var(--red);">${fmtBRL(Number(r.valor))}</td>
               </tr>
             `
                     )
@@ -1113,7 +1110,7 @@ function downloadStandaloneHtmlReport(user, profile, data) {
         </table>
       </div>
       <div>
-        <h4 style="font-size: 13px; font-weight: 800; margin-bottom: 6px;">Carteiras & Ativos (${wallets.length})</h4>
+        <h4 style="font-size: 13px; font-weight: 600; margin-bottom: 6px;">Carteiras & Ativos (${wallets.length})</h4>
         <table>
           <thead>
             <tr><th>Conta</th><th>Moeda</th><th style="text-align:right;">Saldo</th></tr>
@@ -1128,7 +1125,7 @@ function downloadStandaloneHtmlReport(user, profile, data) {
               <tr>
                 <td>${w.nome}</td>
                 <td>${w.moeda || 'BRL'}</td>
-                <td style="text-align:right; font-weight:700; color:var(--green);">${fmtCurrency(w.saldo, w.moeda)}</td>
+                <td style="text-align:right; font-weight: 600; color:var(--green);">${fmtCurrency(w.saldo, w.moeda)}</td>
               </tr>
             `
                     )
@@ -1141,12 +1138,12 @@ function downloadStandaloneHtmlReport(user, profile, data) {
 
     <!-- AI Plan -->
     <div class="section-title">
-      <span>🧠 Diagnóstico & Plano de Ação Estratégico</span>
+      <span>Diagnóstico & Plano de Ação Estratégico</span>
     </div>
     <div class="plan-grid">
       <div class="plan-box">
         <div class="plan-badge">Fase 1 · Próximos 30 Dias</div>
-        <h4>🛡️ Blindagem Imediata</h4>
+        <h4>Blindagem Imediata</h4>
         <ul>
           <li>Defina tetos de gastos nas categorias mais pesadas.</li>
           <li>Registre despesas diariamente para evitar pequenos vazamentos.</li>
@@ -1154,7 +1151,7 @@ function downloadStandaloneHtmlReport(user, profile, data) {
       </div>
       <div class="plan-box">
         <div class="plan-badge">Fase 2 · 90 Dias</div>
-        <h4>🏦 Reserva de Emergência</h4>
+        <h4>Reserva de Emergência</h4>
         <ul>
           <li>Guarde de 10% a 15% de cada receita em CDB 100% CDI.</li>
           <li>Renegocie contas de telecom, celular e serviços recorrentes.</li>
@@ -1162,7 +1159,7 @@ function downloadStandaloneHtmlReport(user, profile, data) {
       </div>
       <div class="plan-box">
         <div class="plan-badge">Fase 3 · 180+ Dias</div>
-        <h4>🚀 Expansão Patrimonial</h4>
+        <h4>Expansão Patrimonial</h4>
         <ul>
           <li>Inicie aportes diversificados em FIIs, Ações e Renda Fixa.</li>
           <li>Mantenha o Score acima de 850 para consolidar a maestria.</li>

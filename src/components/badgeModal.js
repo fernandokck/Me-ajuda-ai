@@ -4,6 +4,7 @@
  * with direct social media sharing (Instagram, WhatsApp, Twitter/X, LinkedIn, Web Share API).
  */
 
+import { icon } from '../utils/icon.js';
 import confetti from 'canvas-confetti';
 import { showToast } from './toast.js';
 import { SOCIAL_ICONS } from './icons.js';
@@ -22,7 +23,7 @@ export function showBadgeModal3D(badge, user) {
 
   modal.innerHTML = `
     <div class="badge-modal-card-3d">
-      <button class="badge-modal-close" id="btn-close-modal">✕</button>
+      <button class="badge-modal-close" id="btn-close-modal">${icon('x', 18)}</button>
       
       <div class="badge-3d-glow" style="background: radial-gradient(circle, ${badge.cor || '#3b5bfd'}55 0%, transparent 70%);"></div>
       

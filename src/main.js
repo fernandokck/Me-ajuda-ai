@@ -6,6 +6,7 @@ import './styles/variables.css';
 import './styles/global.css';
 import './styles/components.css';
 import './styles/layout.css';
+import './styles/app.css';
 
 import { auth } from './services/auth.js';
 import { gamification } from './services/gamification.js';
@@ -27,6 +28,8 @@ import { renderScoreView } from './components/score.js';
 import { renderAchievements } from './components/achievements.js';
 import { renderProfile } from './components/profile.js';
 import { renderBottomNav } from './components/bottomNav.js';
+import { openTransactionSheet } from './components/transactionSheet.js';
+import { monthLabel, curMonthKey } from './services/finance.js';
 
 class App {
   constructor() {
@@ -105,80 +108,97 @@ class App {
   }
 
   switchTab(tabId, user, profile) {
-    this.currentTab = tabId;
-    const dockContainer = this.root.querySelector('#dock-container');
-    if (dockContainer) {
-      renderBottomNav(dockContainer, this.currentTab, (tId) => {
-        this.switchTab(tId, user, profile);
-      });
+    if (tabId === this.currentTab) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
     }
-    this.renderActiveTabContent(user, profile);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    const paint = () => {
+      this.currentTab = tabId;
+      this.renderChrome(user, profile);
+      this.renderActiveTabContent(user, profile);
+      window.scrollTo(0, 0);
+    };
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (document.startViewTransition && !reduced) document.startViewTransition(paint);
+    else paint();
   }
 
   renderAppShell(user, profile) {
     this.root.innerHTML = `
       <div id="app-shell">
+        <div id="dock-container"></div>
         <div id="header-container"></div>
         <main id="tab-content"></main>
-        <div id="dock-container"></div>
       </div>
     `;
+    this.renderChrome(user, profile);
+    this.renderActiveTabContent(user, profile);
+  }
 
-    // Render header
-    const headerContainer = this.root.querySelector('#header-container');
-    renderHeader(headerContainer, {
+  /** Header, section tabs and navigation for the current screen. */
+  renderChrome(user, profile) {
+    const accountTabs = { perfil: 'Conta', score: 'Score', ach: 'Conquistas' };
+    const inAccount = this.currentTab in accountTabs;
+    const firstName = (profile?.nome || user.name || '').trim().split(' ')[0];
+    const titles = { dash: firstName ? `Olá, ${firstName}` : 'Início', carteira: 'Carteira', historico: 'Evolução', metas: 'Metas' };
+
+    const header = this.root.querySelector('#header-container');
+    renderHeader(header, {
       user,
       profile,
-      isDark: this.isDark,
-      onLogout: () => auth.logout(),
-      onThemeToggle: () => this.toggleTheme(user, profile),
-      onProfileUpdated: (updatedProfile) => {
-        this.renderAppShell(user, updatedProfile);
-      }
+      title: inAccount ? 'Seu perfil' : titles[this.currentTab],
+      subtitle: this.currentTab === 'dash' || this.currentTab === 'metas' ? monthLabel(curMonthKey()) : '',
+      isProfile: inAccount,
+      onOpenProfile: () => this.switchTab('perfil', user, profile)
     });
+    if (inAccount) {
+      header.insertAdjacentHTML(
+        'beforeend',
+        `<nav class="subtabs" aria-label="Seções do perfil">${Object.entries(accountTabs)
+          .map(([id, name]) => `<button data-sub="${id}" ${id === this.currentTab ? 'aria-current="page"' : ''}>${name}</button>`)
+          .join('')}</nav>`
+      );
+      header.querySelectorAll('[data-sub]').forEach((b) => b.addEventListener('click', () => this.switchTab(b.dataset.sub, user, profile)));
+    }
 
-    // Render Bottom App Dock Navigation
-    const dockContainer = this.root.querySelector('#dock-container');
-    renderBottomNav(dockContainer, this.currentTab, (tabId) => {
-      this.switchTab(tabId, user, profile);
-    });
+    renderBottomNav(
+      this.root.querySelector('#dock-container'),
+      this.currentTab,
+      (tabId) => this.switchTab(tabId, user, profile),
+      () => this.openNewTransaction(user, profile)
+    );
+  }
 
-    this.renderActiveTabContent(user, profile);
+  openNewTransaction(user, profile) {
+    openTransactionSheet(user, () => this.renderActiveTabContent(user, profile));
   }
 
   renderActiveTabContent(user, profile) {
     const content = this.root.querySelector('#tab-content');
     if (!content) return;
+    const refresh = () => this.renderActiveTabContent(user, profile);
+    const goTo = (tabId) => this.switchTab(tabId, user, profile);
 
     if (this.currentTab === 'dash') {
-      renderDashboard(content, user, () => {
-        this.renderActiveTabContent(user, profile);
-      }, (tabId) => {
-        this.switchTab(tabId, user, profile);
-      });
+      renderDashboard(content, user, refresh, goTo, () => this.openNewTransaction(user, profile));
     } else if (this.currentTab === 'carteira') {
-      renderCarteiraView(content, user, () => {
-        this.renderActiveTabContent(user, profile);
-      });
+      renderCarteiraView(content, user);
     } else if (this.currentTab === 'historico') {
-      renderHistoricoView(content, user, () => {
-        this.renderActiveTabContent(user, profile);
-      });
+      renderHistoricoView(content, user);
     } else if (this.currentTab === 'metas') {
-      renderMetasView(content, user, () => {
-        this.renderActiveTabContent(user, profile);
-      });
+      renderMetasView(content, user);
     } else if (this.currentTab === 'score') {
       renderScoreView(content, user);
     } else if (this.currentTab === 'ach') {
       renderAchievements(content, user);
     } else if (this.currentTab === 'perfil') {
-      renderProfile(content, user, () => {
-        this.renderOnboardingScreen(user);
-      }, (up) => {
-        this.renderAppShell(user, up);
-      });
+      renderProfile(
+        content,
+        user,
+        () => this.renderOnboardingScreen(user),
+        (updated) => this.renderAppShell(user, updated),
+        { isDark: this.isDark, onThemeToggle: () => this.toggleTheme(user, profile), onLogout: () => auth.logout() }
+      );
     }
   }
 }

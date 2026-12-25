@@ -55,11 +55,11 @@ export function renderOnboarding(container, user, onCompleted) {
         <div class="wide-card">
           <!-- Top bar with Exit/Logout button -->
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-            <span style="font-size: 12px; font-weight: 700; color: var(--brand); text-transform: uppercase; letter-spacing: 0.05em;">
-              Diagnóstico Inicial (${step + 1}/${QUESTIONS.length})
+            <span style="font-size: 12px; font-weight: 600; color: var(--brand); letter-spacing: 0.05em;">
+              Pergunta (${step + 1}/${QUESTIONS.length})
             </span>
             <button id="btn-onboarding-logout" class="btn btn-ghost btn-sm" title="Sair da conta" style="font-size: 12px; color: var(--text-muted);">
-              🚪 Sair / Deslogar
+              Sair / Deslogar
             </button>
           </div>
 
@@ -82,7 +82,7 @@ export function renderOnboarding(container, user, onCompleted) {
                 : `<button id="btn-cancel-ob" class="btn btn-secondary" style="flex: 1;">Sair</button>`
             }
             <button id="btn-next" class="btn btn-primary" style="flex: 2;">
-              ${step === QUESTIONS.length - 1 ? 'Concluir Diagnóstico 🚀' : 'Continuar →'}
+              ${step === QUESTIONS.length - 1 ? 'Concluir Diagnóstico ' : 'Continuar →'}
             </button>
           </div>
         </div>
