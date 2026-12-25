@@ -145,32 +145,39 @@ alter table if exists public.debts add column if not exists data_inicio text;
 alter table if exists public.debts add column if not exists observacoes text default '';
 alter table if exists public.debts add column if not exists historico jsonb default '[]'::jsonb;
 
--- 6. POLÍTICAS DE ACESSO (Row Level Security - RLS)
-alter table public.transactions enable row level security;
-alter table public.recurring_rules enable row level security;
-alter table public.wallets enable row level security;
-alter table public.profiles enable row level security;
-alter table if exists public.debts enable row level security;
+-- 6. POLÍTICAS DE ACESSO (RLS): cada usuário só acessa os próprios dados
+begin;
 
--- Remove políticas antigas para evitar duplicação ou conflito
-drop policy if exists "Permitir tudo em transactions para anon e auth" on public.transactions;
-drop policy if exists "Permitir tudo em recurring_rules para anon e auth" on public.recurring_rules;
-drop policy if exists "Permitir tudo em wallets para anon e auth" on public.wallets;
-drop policy if exists "Permitir tudo em profiles para anon e auth" on public.profiles;
-drop policy if exists "Permitir tudo em debts para anon e auth" on public.debts;
+do $$
+declare
+  t text;
+  p record;
+begin
+  foreach t in array array['transactions', 'recurring_rules', 'wallets', 'profiles', 'debts'] loop
+    -- Pula tabelas que ainda não existem neste projeto
+    if to_regclass('public.' || t) is null then
+      raise notice 'Tabela % não existe, pulando', t;
+      continue;
+    end if;
 
--- Cria políticas universais que permitem Leitura, Inserção, Atualização e Exclusão
-create policy "Permitir tudo em transactions para anon e auth" on public.transactions
-  for all using (true) with check (true);
+    execute format('alter table public.%I enable row level security', t);
 
-create policy "Permitir tudo em recurring_rules para anon e auth" on public.recurring_rules
-  for all using (true) with check (true);
+    -- Remove TODAS as políticas atuais: basta uma aberta para expor a tabela
+    for p in select policyname from pg_policies where schemaname = 'public' and tablename = t loop
+      execute format('drop policy %I on public.%I', p.policyname, t);
+    end loop;
 
-create policy "Permitir tudo em wallets para anon e auth" on public.wallets
-  for all using (true) with check (true);
+    -- Cada usuário logado só acessa linhas com o seu próprio e-mail verificado
+    execute format(
+      'create policy "Usuario acessa apenas os proprios dados" on public.%I
+         for all to authenticated
+         using (lower(user_email) = lower((select auth.jwt() ->> ''email'')))
+         with check (lower(user_email) = lower((select auth.jwt() ->> ''email'')))', t);
 
-create policy "Permitir tudo em profiles para anon e auth" on public.profiles
-  for all using (true) with check (true);
+    -- Visitantes sem login não acessam nada
+    execute format('revoke all on public.%I from anon', t);
+    execute format('grant select, insert, update, delete on public.%I to authenticated', t);
+  end loop;
+end $$;
 
-create policy "Permitir tudo em debts para anon e auth" on public.debts
-  for all using (true) with check (true);
+commit;

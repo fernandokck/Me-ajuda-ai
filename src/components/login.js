@@ -35,8 +35,9 @@ export function renderLogin(container, onLoginSuccess) {
             <input id="login-email" type="email" placeholder="exemplo@email.com" required autocomplete="email">
           </div>
           <button type="submit" class="btn btn-primary btn-block">
-            Entrar no App
+            Receber link de acesso
           </button>
+          <p id="email-login-status" class="login-note" role="status" hidden></p>
         </form>
         
         <p class="login-note">
@@ -75,12 +76,20 @@ export function renderLogin(container, onLoginSuccess) {
     try {
       if (submitBtn) {
         submitBtn.disabled = true;
-        submitBtn.innerHTML = 'Entrando...';
+        submitBtn.innerHTML = 'Enviando...';
       }
       const user = await auth.loginWithEmail(emailInput.value);
       if (user) {
         showToast('Login realizado com sucesso!', 'success');
         onLoginSuccess(user);
+        return;
+      }
+      const status = container.querySelector('#email-login-status');
+      status.textContent = `Enviamos um link para ${emailInput.value.trim()}. Abra o e-mail neste aparelho e toque no link para entrar.`;
+      status.hidden = false;
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = 'Reenviar link';
       }
     } catch (err) {
       if (submitBtn) {

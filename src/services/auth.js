@@ -3,6 +3,7 @@
  * Hybrid architecture: Supabase Google OAuth + Local-first fallback
  */
 
+import { isAuthRetryableFetchError } from '@supabase/supabase-js';
 import { storage } from './storage.js';
 import { supabase, isSupabaseConfigured } from './supabase.js';
 
@@ -13,12 +14,22 @@ export const auth = {
   async init() {
     if (isSupabaseConfigured && supabase) {
       // Check active Supabase session
-      const { data: { session } } = await supabase.auth.getSession();
+      const { data: { session }, error } = await supabase.auth.getSession();
       if (session?.user) {
         currentUser = this.formatSupabaseUser(session.user);
         storage.set('current_user', currentUser);
       } else {
-        currentUser = storage.get('current_user', null);
+        // Without a verified session, only keep the cached user when the session
+        // could not be renewed for lack of connection (offline use). Accounts from
+        // the old e-mail login ("usr_") were never verified and must sign in again.
+        const cached = storage.get('current_user', null);
+        const isOffline = Boolean(error) && isAuthRetryableFetchError(error);
+        if (cached && isOffline && !String(cached.id).startsWith('usr_')) {
+          currentUser = cached;
+        } else {
+          currentUser = null;
+          storage.remove('current_user');
+        }
       }
 
       // Listen for OAuth callbacks (Google Login redirect)
@@ -98,16 +109,21 @@ export const auth = {
     const cleanEmail = email.trim().toLowerCase();
 
     if (isSupabaseConfigured && supabase) {
-      try {
-        await supabase.auth.signInWithOtp({
-          email: cleanEmail,
-          options: {
-            emailRedirectTo: window.location.origin
-          }
-        });
-      } catch (err) {
-        console.warn('[Auth] signInWithOtp aviso:', err);
+      const { error } = await supabase.auth.signInWithOtp({
+        email: cleanEmail,
+        options: {
+          emailRedirectTo: window.location.origin
+        }
+      });
+      if (error) {
+        if (error.status === 429) {
+          throw new Error('Muitas tentativas. Aguarde alguns minutos e tente de novo.');
+        }
+        console.warn('[Auth] signInWithOtp:', error);
+        throw new Error('Não foi possível enviar o link de acesso. Tente de novo ou entre com o Google.');
       }
+      // Access is only granted after the link sent to the e-mail is opened
+      return null;
     }
 
     const user = {
