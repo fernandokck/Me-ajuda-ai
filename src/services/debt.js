@@ -100,7 +100,7 @@ export const debtService = {
     list.unshift(newDebt);
     this.saveDebts(cleanEmail, list);
 
-    if (isSupabaseConfigured()) {
+    if (isSupabaseConfigured) {
       try {
         await supabase.from('debts').insert({
           id: newDebt.id,
@@ -144,7 +144,7 @@ export const debtService = {
     list[idx] = updated;
     this.saveDebts(cleanEmail, list);
 
-    if (isSupabaseConfigured()) {
+    if (isSupabaseConfigured) {
       try {
         await supabase.from('debts').update({
           nome: updated.nome,
@@ -174,7 +174,7 @@ export const debtService = {
     const list = this.getDebts(cleanEmail).filter((d) => String(d.id) !== String(id));
     this.saveDebts(cleanEmail, list);
 
-    if (isSupabaseConfigured()) {
+    if (isSupabaseConfigured) {
       try {
         await supabase.from('debts').delete().eq('id', String(id)).eq('user_email', cleanEmail);
       } catch (e) {
@@ -246,7 +246,7 @@ export const debtService = {
     list[idx] = updated;
     this.saveDebts(cleanEmail, list);
 
-    if (isSupabaseConfigured()) {
+    if (isSupabaseConfigured) {
       try {
         await supabase.from('debts').update({
           parcelas_pagas: updated.parcelasPagas,
@@ -306,7 +306,7 @@ export const debtService = {
     list[idx] = updated;
     this.saveDebts(cleanEmail, list);
 
-    if (isSupabaseConfigured()) {
+    if (isSupabaseConfigured) {
       try {
         await supabase.from('debts').update({
           parcelas_pagas: updated.parcelasPagas,
@@ -349,7 +349,7 @@ export const debtService = {
   },
 
   async syncWithCloud(user) {
-    if (!isSupabaseConfigured() || !user || !user.email) return;
+    if (!isSupabaseConfigured || !user || !user.email) return;
     const cleanEmail = user.email.trim().toLowerCase();
 
     try {
