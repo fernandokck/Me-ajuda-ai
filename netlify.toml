@@ -2,6 +2,12 @@
   publish = "dist"
   command = "npm run build"
 
+# Missing build file = old saved page on the device; recuperar.js opens the current one
+[[redirects]]
+  from = "/assets/*"
+  to = "/recuperar.js"
+  status = 200
+
 [[redirects]]
   from = "/*"
   to = "/index.html"
