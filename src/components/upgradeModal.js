@@ -1,18 +1,14 @@
 /**
  * Upgrade / Paywall Modal Component (Me ajuda aí PRO)
- * Displays benefits, plan options, pricing, and testing activation toggle.
+ * Displays benefits, plan options, and pricing. Subscriptions are not open yet: nothing here may grant PRO.
  */
 
 import { icon } from '../utils/icon.js';
-import { subscriptionService, SUBSCRIPTION_TIERS, SUBSCRIPTION_STATUS } from '../services/subscription.js';
-import { showToast } from './toast.js';
 
 export function openUpgradeModal(user, context = {}) {
   const existing = document.getElementById('upgrade-pro-modal');
   if (existing) existing.remove();
 
-  const userEmail = user.email;
-  const currentSub = subscriptionService.getSubscription(userEmail);
 
   const modal = document.createElement('div');
   modal.id = 'upgrade-pro-modal';
@@ -91,9 +87,7 @@ export function openUpgradeModal(user, context = {}) {
             <span class="price-period">/ mês</span>
           </div>
           <div class="upgrade-plan-sub">Faturado anualmente (R$ 178,80/ano)</div>
-          <button class="btn btn-primary btn-block upgrade-cta-btn" id="btn-subscribe-annual">
-            Assinar Plano Anual PRO
-          </button>
+          <button class="btn btn-secondary btn-block upgrade-cta-btn" disabled>Em breve</button>
         </div>
 
         <!-- Monthly Plan -->
@@ -106,38 +100,8 @@ export function openUpgradeModal(user, context = {}) {
             <span class="price-period">/ mês</span>
           </div>
           <div class="upgrade-plan-sub">Cobrança mensal · Cancele a qualquer momento</div>
-          <button class="btn btn-secondary btn-block upgrade-cta-btn" id="btn-subscribe-monthly">
-            Assinar Plano Mensal
-          </button>
+          <button class="btn btn-secondary btn-block upgrade-cta-btn" disabled>Em breve</button>
         </div>
-      </div>
-
-      <!-- LOCAL TESTING TOOLBAR (Dev Environment) -->
-      <div class="upgrade-dev-box">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-          <span style="font-size: 11px; font-weight: 600; color: var(--amber); letter-spacing: 0.04em;">Ambiente de testes</span>
-          <span class="budget-status-pill" style="font-size: 10.5px;">Status Atual: <strong>${currentSub.isPro ? 'PRO Ativo' : 'Gratuito'}</strong></span>
-        </div>
-        <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 10px;">
-          Utilize os botões abaixo para simular a assinatura ou o cancelamento do plano PRO instantaneamente na sua máquina:
-        </p>
-        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-          <button id="btn-dev-simulate-activate" class="btn btn-primary btn-xs" style="flex: 1;">
-            Simular Ativação PRO
-          </button>
-          <button id="btn-dev-simulate-cancel" class="btn btn-secondary btn-xs" style="flex: 1;">
-            ${icon('lock', 16)} Simular Bloqueio / Gratuito
-          </button>
-        </div>
-      </div>
-
-      <!-- SECURITY GUARANTEE FOOTER -->
-      <div class="upgrade-guarantee-footer">
-        <span>${icon('lock', 16)} Pagamento 100% Seguro</span>
-        <span>•</span>
-        <span>Acesso Instantâneo</span>
-        <span>•</span>
-        <span>7 Dias de Garantia Incondicional</span>
       </div>
     </div>
   `;
@@ -149,70 +113,5 @@ export function openUpgradeModal(user, context = {}) {
 
   modal.addEventListener('click', (e) => {
     if (e.target === modal) closeModal();
-  });
-
-  // Action: Subscribe Annual
-  modal.querySelector('#btn-subscribe-annual').addEventListener('click', async () => {
-    const nextYear = new Date();
-    nextYear.setFullYear(nextYear.getFullYear() + 1);
-
-    await subscriptionService.setSubscription(userEmail, {
-      tier: SUBSCRIPTION_TIERS.PRO,
-      status: SUBSCRIPTION_STATUS.ACTIVE,
-      expiresAt: nextYear.toISOString()
-    });
-
-    showToast('Parabéns! Plano Anual PRO ativado com sucesso!', 'success');
-    closeModal();
-    if (context.onSubscribed) context.onSubscribed();
-    else window.location.reload();
-  });
-
-  // Action: Subscribe Monthly
-  modal.querySelector('#btn-subscribe-monthly').addEventListener('click', async () => {
-    const nextMonth = new Date();
-    nextMonth.setMonth(nextMonth.getMonth() + 1);
-
-    await subscriptionService.setSubscription(userEmail, {
-      tier: SUBSCRIPTION_TIERS.PRO,
-      status: SUBSCRIPTION_STATUS.ACTIVE,
-      expiresAt: nextMonth.toISOString()
-    });
-
-    showToast('Parabéns! Plano Mensal PRO ativado com sucesso!', 'success');
-    closeModal();
-    if (context.onSubscribed) context.onSubscribed();
-    else window.location.reload();
-  });
-
-  // Dev: Simulate Activate
-  modal.querySelector('#btn-dev-simulate-activate').addEventListener('click', async () => {
-    const nextYear = new Date();
-    nextYear.setFullYear(nextYear.getFullYear() + 1);
-
-    await subscriptionService.setSubscription(userEmail, {
-      tier: SUBSCRIPTION_TIERS.PRO,
-      status: SUBSCRIPTION_STATUS.ACTIVE,
-      expiresAt: nextYear.toISOString()
-    });
-
-    showToast('Simulação: Modo PRO ATIVADO com sucesso!', 'success');
-    closeModal();
-    if (context.onSubscribed) context.onSubscribed();
-    else window.location.reload();
-  });
-
-  // Dev: Simulate Cancel / Free
-  modal.querySelector('#btn-dev-simulate-cancel').addEventListener('click', async () => {
-    await subscriptionService.setSubscription(userEmail, {
-      tier: SUBSCRIPTION_TIERS.FREE,
-      status: SUBSCRIPTION_STATUS.NONE,
-      expiresAt: null
-    });
-
-    showToast('Simulação: Modo GRATUITO ativado (Recursos PRO bloqueados).', 'info');
-    closeModal();
-    if (context.onSubscribed) context.onSubscribed();
-    else window.location.reload();
   });
 }

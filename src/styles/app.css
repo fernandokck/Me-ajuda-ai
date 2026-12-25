@@ -278,3 +278,8 @@ body .badge-modal-backdrop .full-view-header .badge-modal-close, .profile-modal-
 @keyframes leave { to { opacity: 0; } }
 @keyframes enter { from { opacity: 0; transform: translateY(10px); } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* The PRO dialog is taller than a phone: the card scrolls and the close button stays in reach */
+.upgrade-backdrop { overflow: hidden; }
+.upgrade-modal-card { max-height: 92dvh; overflow-y: auto; margin: 0 auto; }
+.upgrade-modal-card .badge-modal-close { position: sticky; top: 0; z-index: 2; margin: -8px -8px -36px auto; background: var(--surface-card); }

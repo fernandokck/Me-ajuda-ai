@@ -125,7 +125,7 @@ export function openAddBudgetModal(userEmail, defaultCategory = '', onSaved) {
       closeModal();
       openUpgradeModal({ email: userEmail }, {
         featureName: 'Metas de Gastos Ilimitadas',
-        reason: 'No plano gratuito você pode definir metas para até 2 categorias. Assine o plano PRO para metas ilimitadas e alertas em tempo real.',
+        reason: 'No plano gratuito você pode definir metas para até 2 categorias. O PRO, em breve, terá metas ilimitadas e alertas em tempo real.',
         onSubscribed: () => {
           budgetService.setCategoryBudget(userEmail, category, limit);
           showToast(`Meta de ${category} definida para ${fmtBRL(limit)}!`, 'success');

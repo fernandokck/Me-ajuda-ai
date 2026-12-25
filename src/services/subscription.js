@@ -1,11 +1,10 @@
 /**
  * Subscription Service (Free vs. PRO / Premium Engine)
- * Controls feature access, limits, tier states, and local testing simulation.
+ * Controls feature access, limits and tier states. Read-only: PRO must be granted by the payment provider, never by the app.
  */
 
 import { storage } from './storage.js';
 import { gamification } from './gamification.js';
-import { supabase, isSupabaseConfigured } from './supabase.js';
 
 export const SUBSCRIPTION_TIERS = {
   FREE: 'free',
@@ -107,74 +106,6 @@ export const subscriptionService = {
         return 2; // Free allows 2 months of history
       default:
         return Infinity;
-    }
-  },
-
-  /**
-   * Set subscription state (local and cloud sync)
-   */
-  async setSubscription(userEmail, { tier, status, expiresAt = null, customerId = null }) {
-    const cleanEmail = (userEmail || '').trim().toLowerCase();
-    const profile = gamification.getProfile(cleanEmail) || {};
-
-    const updatedProfile = {
-      ...profile,
-      subscription_tier: tier,
-      subscription_status: status,
-      subscription_expires_at: expiresAt,
-      customer_id: customerId || profile.customer_id || null
-    };
-
-    gamification.saveProfile(cleanEmail, updatedProfile);
-
-    // Save dev simulation state
-    storage.set(`dev_sub_override_${cleanEmail}`, {
-      tier,
-      status,
-      expiresAt
-    });
-
-    // Sync with Supabase if configured
-    if (isSupabaseConfigured && supabase) {
-      try {
-        await supabase.from('profiles').update({
-          subscription_tier: tier,
-          subscription_status: status,
-          subscription_expires_at: expiresAt,
-          customer_id: customerId,
-          updated_at: new Date().toISOString()
-        }).eq('user_email', cleanEmail);
-      } catch (e) {
-        console.warn('[Subscription] Erro ao sincronizar com Supabase:', e);
-      }
-    }
-
-    return this.getSubscription(cleanEmail);
-  },
-
-  /**
-   * Quick toggle for local testing in development
-   */
-  toggleDevSimulatedPro(userEmail) {
-    const current = this.getSubscription(userEmail);
-    if (current.isPro) {
-      // Switch to FREE
-      this.setSubscription(userEmail, {
-        tier: SUBSCRIPTION_TIERS.FREE,
-        status: SUBSCRIPTION_STATUS.NONE,
-        expiresAt: null
-      });
-      return false;
-    } else {
-      // Switch to PRO
-      const nextYear = new Date();
-      nextYear.setFullYear(nextYear.getFullYear() + 1);
-      this.setSubscription(userEmail, {
-        tier: SUBSCRIPTION_TIERS.PRO,
-        status: SUBSCRIPTION_STATUS.ACTIVE,
-        expiresAt: nextYear.toISOString()
-      });
-      return true;
     }
   }
 };

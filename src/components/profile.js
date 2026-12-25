@@ -87,7 +87,7 @@ export function renderProfile(container, user, onResetOnboarding, onProfileUpdat
           ${
             sub.isPro
               ? `<span class="pro-badge-pill">PRO ativo</span>`
-              : `<button id="btn-profile-open-upgrade" class="btn btn-primary btn-xs" style="font-weight: 600; background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);">Seja PRO</button>`
+              : `<button id="btn-profile-open-upgrade" class="btn btn-secondary btn-sm">Conhecer o PRO</button>`
           }
         </div>
 
@@ -95,19 +95,9 @@ export function renderProfile(container, user, onResetOnboarding, onProfileUpdat
           ${
             sub.isPro
               ? 'Você tem acesso ilimitado a relatórios em PDF/HTML, carteiras multi-moedas, histórico completo e consultoria de IA.'
-              : 'Você está utilizando o plano gratuito. Assine o plano PRO para desbloquear relatórios em PDF, carteiras ilimitadas e análises avançadas.'
+              : 'Você usa o plano gratuito. O PRO, com relatórios em PDF e carteiras ilimitadas, chega em breve.'
           }
         </p>
-
-        <!-- Dev Testing Switch Bar -->
-        <div style="background: var(--surface-hover); border: 1px dashed ${sub.isPro ? 'var(--amber)' : 'var(--border)'}; border-radius: var(--radius-sm); padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
-          <div style="font-size: 11.5px; color: var(--text-muted);">
-            <strong>Ambiente de Testes Local:</strong> Alterne entre Gratuito e PRO com 1 clique para testar bloqueios e telas.
-          </div>
-          <button id="btn-toggle-dev-subscription" class="btn btn-secondary btn-xs" style="font-weight: 600; white-space: nowrap;">
-            ${icon('refresh', 16)} Alternar para ${sub.isPro ? 'Plano Gratuito' : 'Plano PRO'}
-          </button>
-        </div>
       </div>
 
       <!-- Executive Financial Report Card -->
@@ -116,7 +106,7 @@ export function renderProfile(container, user, onResetOnboarding, onProfileUpdat
           <div>
             <h3 style="margin-top: 2px; font-size: 16.5px;">Relatório Financeiro Completo</h3>
           </div>
-          <span class="budget-status-pill" style="background: ${sub.isPro ? 'var(--green)' : 'var(--brand)'}; color: #ffffff; font-weight: 600; font-size: 11px;">
+          <span class="budget-status-pill" style="color: var(--text-soft); font-weight: 600; font-size: 11px;">
             ${sub.isPro ? 'Liberado PRO' : 'Exclusivo PRO'}
           </span>
         </div>
@@ -277,21 +267,11 @@ export function renderProfile(container, user, onResetOnboarding, onProfileUpdat
     btnUpgrade.addEventListener('click', () => {
       openUpgradeModal(user, {
         featureName: 'Plano PRO',
-        reason: 'Assine o plano Me ajuda aí PRO para desbloquear todos os recursos e relatórios.',
+        reason: 'Relatórios, carteiras e metas sem limite. As assinaturas abrem em breve.',
         onSubscribed: () => {
           if (onProfileUpdated) onProfileUpdated(gamification.getProfile(user.email));
         }
       });
-    });
-  }
-
-  // Bind Dev Subscription Toggle
-  const btnToggleDev = container.querySelector('#btn-toggle-dev-subscription');
-  if (btnToggleDev) {
-    btnToggleDev.addEventListener('click', () => {
-      const nowPro = subscriptionService.toggleDevSimulatedPro(user.email);
-      showToast(`Ambiente de Testes: Alternado para ${nowPro ? 'Plano PRO' : 'Plano Gratuito'}!`, 'info');
-      if (onProfileUpdated) onProfileUpdated(gamification.getProfile(user.email));
     });
   }
 
