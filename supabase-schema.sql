@@ -103,6 +103,8 @@ create table if not exists public.profiles (
 -- Ajustes na tabela profiles
 alter table if exists public.profiles add column if not exists user_email text;
 alter table if exists public.profiles add column if not exists budgets jsonb default '{}'::jsonb;
+alter table if exists public.profiles add column if not exists socials jsonb default '{}'::jsonb;
+alter table if exists public.profiles alter column sobra type numeric;
 alter table if exists public.profiles add column if not exists subscription_tier text default 'free';
 alter table if exists public.profiles add column if not exists subscription_status text default 'none';
 alter table if exists public.profiles add column if not exists subscription_id text;

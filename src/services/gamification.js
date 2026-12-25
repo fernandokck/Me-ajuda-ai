@@ -149,7 +149,11 @@ export const gamification = {
       const localProfile = this.getProfile(cleanEmail);
 
       if (!error && data) {
+        const cloudSocials = data.socials && Object.keys(data.socials).length > 0 ? data.socials : null;
         const profile = {
+          // Keep what only exists on this device (photo, subscription state)
+          ...(localProfile || {}),
+          socials: cloudSocials || localProfile?.socials || {},
           nome: data.nome,
           faixa: data.faixa,
           sobra: Number(data.sobra) || 0,
@@ -181,9 +185,12 @@ export const gamification = {
           sabe_para_onde: localProfile.sabeParaOnde,
           sabe_investir: localProfile.sabeInvestir,
           badge: localProfile.badge,
+          socials: localProfile.socials || {},
           budgets: budgets,
           updated_at: new Date().toISOString()
-        }).then(() => {}).catch((e) => console.warn('[Profile Sync Upsert]', e));
+        }).then(({ error: upsertError }) => {
+          if (upsertError) console.warn('[Profile Sync Upsert]', upsertError);
+        });
         return localProfile;
       }
     } catch (e) {
@@ -215,9 +222,7 @@ export const gamification = {
     // Sync profile to Supabase by user_email
     if (isSupabaseConfigured && supabase) {
       const budgets = storage.get(`budgets_${cleanEmail}`, {});
-      supabase.from('profiles').upsert({
-        user_email: cleanEmail,
-        id: userId ? String(userId) : cleanEmail,
+      const payload = {
         nome: profile.nome,
         faixa: profile.faixa,
         sobra: profile.sobra,
@@ -226,9 +231,15 @@ export const gamification = {
         sabe_para_onde: profile.sabeParaOnde,
         sabe_investir: profile.sabeInvestir,
         badge: profile.badge,
+        socials: profile.socials,
         budgets: budgets,
         updated_at: new Date().toISOString()
-      }).then(({ error }) => {
+      };
+      // profiles.id is the auth user UUID: without it, only update the existing row
+      const request = userId
+        ? supabase.from('profiles').upsert({ ...payload, id: String(userId), user_email: cleanEmail })
+        : supabase.from('profiles').update(payload).eq('user_email', cleanEmail);
+      request.then(({ error }) => {
         if (error) console.warn('[Profile Save] Erro Supabase:', error);
       }).catch((err) => console.warn('[Profile Save] Exceção:', err));
     }

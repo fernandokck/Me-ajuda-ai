@@ -224,13 +224,8 @@ export const walletService = {
             if (item.cryptoQty) insertPayload.crypto_qty = item.cryptoQty;
             if (item.autoUpdatePrice !== undefined) insertPayload.auto_update_price = item.autoUpdatePrice;
 
-            await supabase.from('wallets').insert(insertPayload).then(() => {}).catch(async (e) => {
-              // Retry without crypto columns if DB doesn't have them yet
-              delete insertPayload.crypto_symbol;
-              delete insertPayload.crypto_qty;
-              delete insertPayload.auto_update_price;
-              await supabase.from('wallets').insert(insertPayload).catch(() => {});
-            });
+            const { error: insertError } = await supabase.from('wallets').insert(insertPayload);
+            if (insertError) console.warn('[Wallet Sync] Erro ao enviar carteira:', insertError);
           }
         }
 
@@ -301,13 +296,7 @@ export const walletService = {
       if (item.autoUpdatePrice !== undefined) insertPayload.auto_update_price = item.autoUpdatePrice;
 
       supabase.from('wallets').insert(insertPayload).then(({ error }) => {
-        if (error) {
-          // Retry without extra columns if not yet created in Supabase
-          delete insertPayload.crypto_symbol;
-          delete insertPayload.crypto_qty;
-          delete insertPayload.auto_update_price;
-          supabase.from('wallets').insert(insertPayload).catch(() => {});
-        }
+        if (error) console.warn('[Wallet Insert] Erro Supabase:', error);
       }).catch((e) => console.warn('[Wallet Insert] Exceção:', e));
     }
 
@@ -367,12 +356,7 @@ export const walletService = {
       if (list[idx].autoUpdatePrice !== undefined) updatePayload.auto_update_price = list[idx].autoUpdatePrice;
 
       supabase.from('wallets').update(updatePayload).eq('id', strId).eq('user_email', cleanEmail).then(({ error }) => {
-        if (error) {
-          delete updatePayload.crypto_symbol;
-          delete updatePayload.crypto_qty;
-          delete updatePayload.auto_update_price;
-          supabase.from('wallets').update(updatePayload).eq('id', strId).eq('user_email', cleanEmail).catch(() => {});
-        }
+        if (error) console.warn('[Wallet Update] Erro Supabase:', error);
       }).catch((e) => console.warn('[Wallet Update] Exceção:', e));
     }
 
