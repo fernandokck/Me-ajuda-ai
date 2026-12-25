@@ -5,6 +5,7 @@
 import { auth } from '../services/auth.js';
 import { icon } from '../utils/icon.js';
 import { showToast } from './toast.js';
+import { onOldHost } from '../services/migration.js';
 
 export function renderLogin(container, onLoginSuccess) {
   container.innerHTML = `
@@ -39,7 +40,9 @@ export function renderLogin(container, onLoginSuccess) {
         </form>
         
         <p class="login-note">
-          Seus dados ficam no aparelho e na sua conta.
+          ${onOldHost()
+            ? 'O app mudou de endereço. Entre uma vez aqui para salvar os dados deste aparelho na sua conta e seguir para o novo.'
+            : 'Seus dados ficam no aparelho e na sua conta.'}
         </p>
       </div>
     </div>

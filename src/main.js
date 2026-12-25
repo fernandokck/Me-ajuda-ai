@@ -15,6 +15,7 @@ import { walletService } from './services/wallet.js';
 import { debtService } from './services/debt.js';
 import { pwa } from './services/pwa.js';
 import { storage } from './services/storage.js';
+import { moveVisitor, moveSyncedUser } from './services/migration.js';
 
 import { renderLogin } from './components/login.js';
 import { renderOnboarding } from './components/onboarding.js';
@@ -49,12 +50,8 @@ class App {
         this.renderLoginScreen();
       } else {
         // Sync with cloud if Supabase is active
-        await Promise.all([
-          finance.syncWithCloud(user),
-          gamification.syncProfileFromCloud(user),
-          walletService.syncWithCloud(user),
-          debtService.syncWithCloud(user)
-        ]);
+        await this.syncAll(user);
+        if (await moveSyncedUser(user)) return;
 
         finance.generateRecurring(user.email);
         const profile = gamification.getProfile(user.email);
@@ -66,7 +63,30 @@ class App {
       }
     });
 
-    await auth.init();
+    const user = await auth.init();
+    if (!user) moveVisitor();
+  }
+
+  /**
+   * Sign-in notifies more than once in a row. Simultaneous syncs would each upload the
+   * same local records under different ids, so callers share the one in progress.
+   */
+  syncAll(user) {
+    if (this.syncing?.email !== user.email) {
+      const run = {
+        email: user.email,
+        promise: Promise.all([
+          finance.syncWithCloud(user),
+          gamification.syncProfileFromCloud(user),
+          walletService.syncWithCloud(user),
+          debtService.syncWithCloud(user)
+        ]).finally(() => {
+          if (this.syncing === run) this.syncing = null;
+        })
+      };
+      this.syncing = run;
+    }
+    return this.syncing.promise;
   }
 
   applyTheme() {
@@ -84,12 +104,7 @@ class App {
 
   renderLoginScreen() {
     renderLogin(this.root, async (user) => {
-      await Promise.all([
-        finance.syncWithCloud(user),
-        gamification.syncProfileFromCloud(user),
-        walletService.syncWithCloud(user),
-        debtService.syncWithCloud(user)
-      ]);
+      await this.syncAll(user);
       const profile = gamification.getProfile(user.email);
       if (!profile) {
         this.renderOnboardingScreen(user);
