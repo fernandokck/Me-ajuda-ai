@@ -1,6 +1,8 @@
 /**
  * Início: what is left this month, the month day by day, what is due and the latest entries.
  */
+import { reminders } from '../services/reminders.js';
+import { toggleReminders } from './reminderToggle.js';
 import confetti from 'canvas-confetti';
 import { finance, fmtBRL, fmtCurrencyTx, getBRLValue, curMonthKey, todayKey, TAG_LABELS } from '../services/finance.js';
 import { budgetService } from '../services/budget.js';
@@ -95,6 +97,7 @@ export function renderDashboard(container, user, onDataChanged, onNavigateTab, o
               ? `<section class="panel">
                   <div class="panel-head"><h2>Vem por aí</h2><button class="link" id="btn-open-rec">Contas recorrentes</button></div>
                   <div class="rows">${upcoming.slice(0, 4).map((t) => row(t, `Vence em ${dayOf(t.data)} de ${monthName}`)).join('')}</div>
+                  ${['off', 'install'].includes(reminders.status(user.email)) ? `<button class="remind-btn" id="btn-remind">${icon('bell', 18)}Avisar antes de vencer</button>` : ''}
                 </section>`
               : ''
           }
@@ -163,6 +166,13 @@ export function renderDashboard(container, user, onDataChanged, onNavigateTab, o
 
   on('#btn-open-tx', () => openTransactionsModal(user, month, changed));
   on('#btn-open-rec', () => openRecurringModal(user, changed));
+  on('#btn-remind', async (e) => {
+    const btn = e.currentTarget;
+    btn.disabled = true;
+    const status = await toggleReminders(user.email);
+    btn.disabled = false;
+    btn.hidden = status === 'on';
+  });
   on('#btn-empty-add', onAdd);
   on('#btn-goto-metas', () => onNavigateTab('metas'));
   on('#btn-goto-score', () => onNavigateTab('score'));

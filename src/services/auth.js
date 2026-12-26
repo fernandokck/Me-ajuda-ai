@@ -6,6 +6,7 @@
 import { isAuthRetryableFetchError } from '@supabase/supabase-js';
 import { storage } from './storage.js';
 import { supabase, isSupabaseConfigured } from './supabase.js';
+import { reminders } from './reminders.js';
 
 let currentUser = null;
 const authListeners = new Set();
@@ -140,6 +141,7 @@ export const auth = {
 
   async logout() {
     if (isSupabaseConfigured && supabase) {
+      if (currentUser) await reminders.release(currentUser.email);
       await supabase.auth.signOut().catch(() => {});
     }
     currentUser = null;

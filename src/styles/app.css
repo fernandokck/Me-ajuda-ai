@@ -187,6 +187,8 @@ button.row, .row-hit { cursor: pointer; }
 [role='switch'] { appearance: none; width: 48px; height: 28px; flex: none; border-radius: 99px; background: var(--border-strong); position: relative; cursor: pointer; transition: background-color 0.18s ease; }
 [role='switch']::after { content: ''; position: absolute; left: 3px; top: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--surface-card); transition: transform 0.18s ease; }
 [role='switch']:checked { background: var(--brand); } [role='switch']:checked::after { transform: translateX(20px); }
+.remind-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 46px; margin-top: 12px; border: 0; border-radius: 10px; background: var(--brand-light); color: var(--brand); font: inherit; font-weight: 600; cursor: pointer; }
+.remind-btn[hidden] { display: none; }
 .settings { padding-block: 6px; }
 .settings .row-main small { white-space: normal; }
 .form-error { color: var(--red); font-size: 14px; margin-bottom: 12px; }

@@ -26,6 +26,7 @@ import check from 'lucide-static/icons/check.svg?raw';
 import lock from 'lucide-static/icons/lock.svg?raw';
 import alert from 'lucide-static/icons/triangle-alert.svg?raw';
 import info from 'lucide-static/icons/info.svg?raw';
+import bell from 'lucide-static/icons/bell.svg?raw';
 import calendar from 'lucide-static/icons/calendar.svg?raw';
 import user from 'lucide-static/icons/user.svg?raw';
 import award from 'lucide-static/icons/award.svg?raw';
@@ -63,7 +64,7 @@ import hammer from 'lucide-static/icons/hammer.svg?raw';
 const ICONS = {
   house, wallet, trend, target, plus, x, pencil, trash, search, refresh, repeat, sun, moon, logout, phone,
   chevron, share, download, upload, printer, check, lock, alert, info, calendar, user, award, gauge, camera,
-  handshake, card, cart, burger, apple, car, building, wifi, paw, bag, ticket, tv, plane, briefcase, heart,
+  bell, handshake, card, cart, burger, apple, car, building, wifi, paw, bag, ticket, tv, plane, briefcase, heart,
   book, bot, apps, church, box, shield, bank, candles, bitcoin, sprout, cash, tag, hammer
 };
 

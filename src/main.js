@@ -14,6 +14,7 @@ import { finance } from './services/finance.js';
 import { walletService } from './services/wallet.js';
 import { debtService } from './services/debt.js';
 import { subscriptionService } from './services/subscription.js';
+import { reminders } from './services/reminders.js';
 import { pwa } from './services/pwa.js';
 import { storage } from './services/storage.js';
 import { moveVisitor, moveSyncedUser } from './services/migration.js';
@@ -55,6 +56,7 @@ class App {
         if (await moveSyncedUser(user)) return;
 
         finance.generateRecurring(user.email);
+        reminders.refresh(user.email);
         const profile = gamification.getProfile(user.email);
         if (!profile) {
           this.renderOnboardingScreen(user);

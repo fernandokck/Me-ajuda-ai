@@ -5,6 +5,8 @@ import { storage } from '../services/storage.js';
 import { finance, fmtBRL } from '../services/finance.js';
 import { walletService } from '../services/wallet.js';
 import { subscriptionService } from '../services/subscription.js';
+import { reminders } from '../services/reminders.js';
+import { toggleReminders, REMINDER_HINT } from './reminderToggle.js';
 import { showToast } from './toast.js';
 import { openProfileModal } from './profileModal.js';
 import { showBadgeModal3D } from './badgeModal.js';
@@ -69,6 +71,7 @@ export function renderProfile(container, user, onResetOnboarding, onProfileUpdat
 
       <section class="panel settings">
         <label class="row switch-row"><span class="row-ic">${icon(isDark ? 'moon' : 'sun')}</span><span class="row-main"><strong>Tema escuro</strong></span><input type="checkbox" role="switch" id="set-theme" ${isDark ? 'checked' : ''}></label>
+        <label class="row switch-row"><span class="row-ic">${icon('bell')}</span><span class="row-main"><strong>Lembretes de contas</strong><small id="set-reminders-hint">${REMINDER_HINT[reminders.status(user.email)]}</small></span><input type="checkbox" role="switch" id="set-reminders" ${reminders.status(user.email) === 'on' ? 'checked' : ''}></label>
         <button class="row" id="set-sync"><span class="row-ic">${icon('refresh')}</span><span class="row-main"><strong>Sincronizar agora</strong><small>Busca na nuvem o que foi lançado em outro aparelho</small></span></button>
         <button class="row" id="set-install" hidden><span class="row-ic">${icon('phone')}</span><span class="row-main"><strong>Instalar o app</strong></span></button>
         <button class="row" id="set-logout"><span class="row-ic">${icon('logout')}</span><span class="row-main"><strong>Sair da conta</strong></span></button>
@@ -252,6 +255,14 @@ export function renderProfile(container, user, onResetOnboarding, onProfileUpdat
   `;
 
   container.querySelector('#set-theme').addEventListener('change', () => onThemeToggle?.());
+  const setReminders = container.querySelector('#set-reminders');
+  setReminders.addEventListener('change', async () => {
+    setReminders.disabled = true;
+    const status = await toggleReminders(user.email);
+    setReminders.disabled = false;
+    setReminders.checked = status === 'on';
+    container.querySelector('#set-reminders-hint').textContent = REMINDER_HINT[status];
+  });
   container.querySelector('#set-logout').addEventListener('click', () => onLogout?.());
   container.querySelector('#set-sync').addEventListener('click', (e) => {
     e.currentTarget.classList.add('spin');

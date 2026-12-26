@@ -77,3 +77,34 @@ self.addEventListener('fetch', (event) => {
   if (new URL(event.request.url).origin !== self.location.origin) return;
   event.respondWith(event.request.mode === 'navigate' ? openPage(event) : openFile(event));
 });
+
+/* Bill reminders sent by the Edge Function "lembretes-contas" */
+self.addEventListener('push', (event) => {
+  let message = {};
+  try {
+    message = event.data?.json() || {};
+  } catch {
+    /* unreadable message: show the default text, the browser requires a notification */
+  }
+  event.waitUntil(
+    self.registration.showNotification(message.title || 'Me ajuda aí', {
+      body: message.body || 'Você tem contas para vencer.',
+      icon: '/icons/icon-192.png',
+      badge: '/icons/badge-96.png',
+      tag: message.tag || 'contas',
+      lang: 'pt-BR',
+      data: { url: message.url || '/' }
+    })
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const url = new URL(event.notification.data?.url || '/', self.location.origin);
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windows) => {
+      const open = windows.find((w) => new URL(w.url).origin === url.origin);
+      return open ? open.focus() : self.clients.openWindow(url.href);
+    })
+  );
+});
