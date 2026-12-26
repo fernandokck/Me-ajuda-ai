@@ -5,6 +5,7 @@
 
 import { storage } from './storage.js';
 import { gamification } from './gamification.js';
+import { supabase, isSupabaseConfigured } from './supabase.js';
 
 export const SUBSCRIPTION_TIERS = {
   FREE: 'free',
@@ -19,7 +20,28 @@ export const SUBSCRIPTION_STATUS = {
   NONE: 'none'
 };
 
+const accessKey = (email) => `access_${(email || '').trim().toLowerCase()}`;
+
 export const subscriptionService = {
+  /**
+   * Reads the plan granted to this account (table user_access, which the app cannot write).
+   * The last answer is kept so the plan still applies without a connection.
+   */
+  async syncWithCloud(user) {
+    if (!isSupabaseConfigured || !supabase || !user?.email) return;
+    try {
+      const { data, error } = await supabase
+        .from('user_access')
+        .select('tier, is_admin, expires_at')
+        .eq('user_email', user.email.trim().toLowerCase())
+        .maybeSingle();
+      if (error) throw error;
+      storage.set(accessKey(user.email), data);
+    } catch (e) {
+      console.warn('[Subscription] Plano não atualizado:', e);
+    }
+  },
+
   /**
    * Get current subscription state for a user
    */
@@ -27,6 +49,19 @@ export const subscriptionService = {
     const cleanEmail = (userEmail || '').trim().toLowerCase();
     const profile = gamification.getProfile(cleanEmail) || {};
     
+    const access = storage.get(accessKey(cleanEmail), null);
+    const isValid = !access?.expires_at || new Date(access.expires_at) > new Date();
+    if (access && (access.is_admin || (access.tier === SUBSCRIPTION_TIERS.PRO && isValid))) {
+      return {
+        tier: SUBSCRIPTION_TIERS.PRO,
+        status: SUBSCRIPTION_STATUS.ACTIVE,
+        isPro: true,
+        isAdmin: Boolean(access.is_admin),
+        expiresAt: access.is_admin ? null : access.expires_at,
+        isDevSimulated: false
+      };
+    }
+
     // Check if local dev override is active in storage
     const devOverride = storage.get(`dev_sub_override_${cleanEmail}`, null);
     if (devOverride) {
@@ -66,7 +101,7 @@ export const subscriptionService = {
         return false;
       
       case 'multi_wallet':
-        // Free allows max 1 wallet
+        // Free allows up to 3 wallets (see getLimit)
         return false;
 
       case 'multi_currency':
@@ -99,7 +134,7 @@ export const subscriptionService = {
 
     switch (featureKey) {
       case 'wallets_count':
-        return 1; // Free allows 1 wallet
+        return 3; // Free allows 3 wallets
       case 'budgets_count':
         return 2; // Free allows 2 category budget goals
       case 'history_months':

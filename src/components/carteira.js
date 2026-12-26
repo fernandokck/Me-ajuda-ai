@@ -123,10 +123,10 @@ export function renderCarteiraView(container, user, onDataChanged) {
     // Bind Add modal buttons with Subscription Guard
     const openAddHandler = () => {
       const wallets = walletService.getWallets(userEmail);
-      if (wallets.length >= 1 && !subscriptionService.canAccess(userEmail, 'multi_wallet')) {
+      if (wallets.length >= subscriptionService.getLimit(userEmail, 'wallets_count')) {
         openUpgradeModal(user, {
           featureName: 'Múltiplas Carteiras & Moedas Globais',
-          reason: 'No plano gratuito você pode gerenciar 1 carteira. O PRO, em breve, terá contas ilimitadas em Reais, Dólar, Euro e Cripto.',
+          reason: 'No plano gratuito você pode ter até 3 contas ou investimentos na carteira. O PRO, em breve, terá contas ilimitadas em Reais, Dólar, Euro e Cripto.',
           onSubscribed: () => {
             renderView();
             if (onDataChanged) onDataChanged();

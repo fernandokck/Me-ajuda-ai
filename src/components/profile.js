@@ -80,7 +80,7 @@ export function renderProfile(container, user, onResetOnboarding, onProfileUpdat
           <div style="display: flex; align-items: center; gap: 8px;">
             <div>
               <h3 style="margin-top: 2px; font-size: 16px;">
-                ${sub.isPro ? 'Me ajuda aí PRO (Assinante Ativo)' : 'Plano Gratuito (Free)'}
+                ${sub.isAdmin ? 'Administrador: tudo liberado' : sub.isPro ? 'Me ajuda aí PRO (Assinante Ativo)' : 'Plano Gratuito (Free)'}
               </h3>
             </div>
           </div>
@@ -95,7 +95,7 @@ export function renderProfile(container, user, onResetOnboarding, onProfileUpdat
           ${
             sub.isPro
               ? 'Você tem acesso ilimitado a relatórios em PDF/HTML, carteiras multi-moedas, histórico completo e consultoria de IA.'
-              : 'Você usa o plano gratuito. O PRO, com relatórios em PDF e carteiras ilimitadas, chega em breve.'
+              : 'Você usa o plano gratuito. O PRO, com relatórios em PDF e carteiras ilimitadas, chega em breve. No gratuito você tem até 3 contas na carteira.'
           }
         </p>
       </div>
