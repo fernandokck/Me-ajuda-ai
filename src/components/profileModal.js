@@ -4,6 +4,8 @@ import { storage } from '../services/storage.js';
 import { showToast } from './toast.js';
 import { SOCIAL_ICONS } from './icons.js';
 import { openFinancialReportModal } from './reportModal.js';
+import { openUpgradeModal } from './upgradeModal.js';
+import { subscriptionService } from '../services/subscription.js';
 
 export function openProfileModal(user, profile, onSaved) {
   const existing = document.getElementById('profile-edit-modal');
@@ -95,11 +97,11 @@ export function openProfileModal(user, profile, onSaved) {
 
         <div style="margin: 18px 0 14px; padding: 12px 14px; background: var(--brand-light); border-radius: var(--radius-sm); border: 1px solid rgba(59, 91, 253, 0.25); display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
           <div>
-            <strong style="font-size: 13px; color: var(--text-main); display: block;">Dossiê Financeiro Executivo</strong>
-            <span style="font-size: 11.5px; color: var(--text-muted);">Baixe seu relatório completo com gráficos em PDF/HTML</span>
+            <strong style="font-size: 13px; color: var(--text-main); display: block;">Relatório do mês</strong>
+            <span style="font-size: 11.5px; color: var(--text-muted);">Veja como o mês fechou e salve em PDF</span>
           </div>
           <button type="button" id="btn-modal-open-report" class="btn btn-primary btn-xs" style="font-weight: 600;">
-            ${icon('download', 16)} Baixar Relatório
+            Abrir relatório
           </button>
         </div>
 
@@ -137,7 +139,8 @@ export function openProfileModal(user, profile, onSaved) {
   if (btnOpenReport) {
     btnOpenReport.addEventListener('click', () => {
       closeModal();
-      openFinancialReportModal(user);
+      if (subscriptionService.canAccess(user.email, 'financial_report')) openFinancialReportModal(user);
+      else openUpgradeModal(user, { featureName: 'Relatório do mês', reason: 'O relatório completo do mês, com gráficos e PDF, faz parte do PRO.' });
     });
   }
 

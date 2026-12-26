@@ -107,7 +107,7 @@ export function renderProfile(container, user, onResetOnboarding, onProfileUpdat
       <div class="card" style="margin-bottom: 16px; border: 1.5px solid rgba(59, 91, 253, 0.35); background: linear-gradient(135deg, var(--surface) 0%, var(--brand-light) 100%);">
         <div class="card-title-row">
           <div>
-            <h3 style="margin-top: 2px; font-size: 16.5px;">Relatório Financeiro Completo</h3>
+            <h3 style="margin-top: 2px; font-size: 16.5px;">Relatório do mês</h3>
           </div>
           <span class="budget-status-pill" style="color: var(--text-soft); font-weight: 600; font-size: 11px;">
             ${sub.isPro ? 'Liberado PRO' : 'Exclusivo PRO'}
@@ -115,11 +115,11 @@ export function renderProfile(container, user, onResetOnboarding, onProfileUpdat
         </div>
 
         <p style="font-size: 13px; color: var(--text-muted); margin: 6px 0 16px; line-height: 1.5;">
-          Gere seu dossiê executivo completo com gráficos de desempenho, raio-x do score, metas, histórico multimensal consolidado e plano de ação em 3 fases para imprimir ou salvar em PDF.
+          Veja se o mês fechou no verde, para onde o dinheiro foi e o que pesou contra. Dá para trocar o mês e salvar em PDF.
         </p>
 
         <button id="btn-open-financial-report" class="btn btn-primary btn-sm btn-block" style="display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600;">
-          ${sub.isPro ? 'Baixar / Visualizar Relatório Financeiro' : 'Baixar Relatório Financeiro (Exclusivo PRO)'}
+          ${sub.isPro ? 'Abrir relatório' : 'Abrir relatório (exclusivo PRO)'}
         </button>
       </div>
 
@@ -292,8 +292,8 @@ export function renderProfile(container, user, onResetOnboarding, onProfileUpdat
     btnOpenReport.addEventListener('click', () => {
       if (!subscriptionService.canAccess(user.email, 'financial_report')) {
         openUpgradeModal(user, {
-          featureName: 'Relatório Financeiro Executivo (PDF / HTML)',
-          reason: 'O download e visualização do Dossiê Financeiro Executivo com gráficos completos é um recurso exclusivo para assinantes PRO.',
+          featureName: 'Relatório do mês',
+          reason: 'O relatório completo do mês, com gráficos e PDF, faz parte do PRO.',
           onSubscribed: () => {
             openFinancialReportModal(user);
           }
