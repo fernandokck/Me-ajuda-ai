@@ -5,8 +5,8 @@
  */
 
 import { icon } from '../utils/icon.js';
-import { walletService, WALLET_TYPES } from '../services/wallet.js';
-import { cryptoService, SUPPORTED_CRYPTOS } from '../services/crypto.js';
+import { walletService, WALLET_TYPES, fmtCurrency } from '../services/wallet.js';
+import { cryptoService, SUPPORTED_CRYPTOS, isStablecoin, isDollar } from '../services/crypto.js';
 import { attachCurrencyMask, formatRawToCurrency } from '../utils/mask.js';
 import { showToast } from './toast.js';
 
@@ -202,12 +202,13 @@ export function openWalletModal(userEmail, walletToEdit = null, onSaved) {
     cryptoSection.classList.remove('hidden');
     const sym = selectCrypto.value;
     const qty = parseFloat(inputCryptoQty.value) || 0;
-    const cur = selectMoedaEl ? selectMoedaEl.value : 'BRL';
+    // USDC and USDT stay in dollars: the balance is the quantity itself
+    if (isStablecoin(sym) && !isDollar(selectMoedaEl.value)) selectMoedaEl.value = sym;
+    const cur = selectMoedaEl.value;
 
     const holding = cryptoService.calculateHoldingValue(sym, qty, cur);
-    const unitPrice = cur === 'USD' ? holding.unitPriceUSD : holding.unitPriceBRL;
-    const unitPriceFmt = cur === 'USD' ? `$ ${holding.unitPriceUSD.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : `R$ ${holding.unitPriceBRL.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-    const totalFmt = cur === 'USD' ? `$ ${holding.valueUSD.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : `R$ ${holding.valueBRL.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    const unitPriceFmt = fmtCurrency(holding.unitPrice, cur);
+    const totalFmt = fmtCurrency(holding.displayValue, cur);
 
     const changeBadge = holding.change24h !== undefined ? `
       <span class="crypto-change-pill ${holding.change24h >= 0 ? 'up' : 'down'}">
@@ -262,6 +263,7 @@ export function openWalletModal(userEmail, walletToEdit = null, onSaved) {
   });
 
   selectCrypto.addEventListener('change', () => {
+    if (isStablecoin(selectCrypto.value)) selectMoedaEl.value = selectCrypto.value;
     if (!walletToEdit && inputNome.value.startsWith('Carteira ')) {
       inputNome.value = `Carteira ${selectCrypto.value}`;
     }

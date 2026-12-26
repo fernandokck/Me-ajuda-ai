@@ -7,7 +7,7 @@
 import { storage } from './storage.js';
 import { supabase, isSupabaseConfigured } from './supabase.js';
 import { deletions } from './deletions.js';
-import { cryptoService, SUPPORTED_CRYPTOS } from './crypto.js';
+import { cryptoService, CURRENCY_RATES_APPROX } from './crypto.js';
 
 export const CURRENCY_SYMBOLS = {
   BRL: 'R$',
@@ -15,14 +15,6 @@ export const CURRENCY_SYMBOLS = {
   EUR: '€',
   USDT: '₮',
   USDC: '$'
-};
-
-export const CURRENCY_RATES_APPROX = {
-  BRL: 1.0,
-  USD: 5.60,
-  EUR: 6.10,
-  USDT: 5.60,
-  USDC: 5.60
 };
 
 export function fmtCurrency(val, currency = 'BRL') {
@@ -234,6 +226,7 @@ export const walletService = {
         const merged = [...cloudUnique, ...localOnly];
         const { unique: finalWallets } = this.deduplicateWallets(merged);
         storage.set(`wallets_${cleanEmail}`, finalWallets);
+        this.updateCryptoBalancesWithLiveMarket(cleanEmail);
       }
     } catch (err) {
       console.warn('[Wallet Sync] Erro:', err);

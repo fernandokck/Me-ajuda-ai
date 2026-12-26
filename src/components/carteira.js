@@ -10,7 +10,7 @@ import {
   fmtCurrency,
   calculateDurationText
 } from '../services/wallet.js';
-import { cryptoService } from '../services/crypto.js';
+import { cryptoService, isStablecoin } from '../services/crypto.js';
 import { subscriptionService } from '../services/subscription.js';
 import { openWalletModal } from './walletModal.js';
 import { openUpgradeModal } from './upgradeModal.js';
@@ -63,7 +63,7 @@ export function renderCarteiraView(container, user, onDataChanged) {
       const holding = w.tipo === 'cripto' && w.cryptoSymbol ? cryptoService.calculateHoldingValue(w.cryptoSymbol, w.cryptoQty || 0, w.moeda) : null;
       const label = (WALLET_TYPES.find((t) => t.id === w.tipo) || { label: 'Aplicação' }).label;
       const details = holding
-        ? `${w.cryptoQty} ${w.cryptoSymbol} · ${fmtCurrency(w.moeda === 'USD' ? holding.unitPriceUSD : holding.unitPriceBRL, w.moeda)} cada`
+        ? isStablecoin(w.cryptoSymbol) ? `${w.cryptoSymbol} · ${label}` : `${w.cryptoQty} ${w.cryptoSymbol} · ${fmtCurrency(holding.unitPrice, w.moeda)} cada`
         : label;
       return `
         <div class="row wallet-row">

@@ -9,6 +9,14 @@ import top100Data from './cryptoTop100.json';
 
 export const SUPPORTED_CRYPTOS = top100Data;
 
+/** Approximate value of each currency in reais, used only for estimated totals. */
+export const CURRENCY_RATES_APPROX = { BRL: 1.0, USD: 5.60, EUR: 6.10, USDT: 5.60, USDC: 5.60 };
+
+const DOLLARS = ['USD', 'USDT', 'USDC'];
+/** Coins that are worth one dollar: their quantity is already the balance. */
+export const isStablecoin = (symbol) => symbol === 'USDT' || symbol === 'USDC';
+export const isDollar = (currency) => DOLLARS.includes(currency);
+
 const CACHE_KEY = 'crypto_market_prices_v2';
 const CACHE_TTL_MS = 3 * 60 * 1000; // 3 minutes
 
@@ -179,14 +187,15 @@ export const cryptoService = {
     const item = prices[sym] || cfg;
 
     const unitPriceBRL = Number(item.priceBRL) || cfg.priceBRL || 1;
-    const unitPriceUSD = Number(item.priceUSD) || Number((unitPriceBRL / 5.60).toFixed(2)) || 1;
     const change24h = item.change24h !== undefined ? item.change24h : (cfg.change24h || 0);
     const image = item.image || cfg.image;
     const name = item.name || cfg.name;
 
     const numericQty = parseFloat(qty) || 0;
-    const valueBRL = numericQty * unitPriceBRL;
-    const valueUSD = numericQty * unitPriceUSD;
+    // In the currency of the account. A dollar coin kept in dollars is never converted.
+    const unitPrice = isStablecoin(sym) && isDollar(targetCurrency)
+      ? 1
+      : unitPriceBRL / (CURRENCY_RATES_APPROX[targetCurrency] || 1);
 
     return {
       id: cfg.id,
@@ -195,11 +204,8 @@ export const cryptoService = {
       image,
       rank: cfg.rank,
       qty: numericQty,
-      unitPriceBRL,
-      unitPriceUSD,
-      valueBRL,
-      valueUSD,
-      displayValue: targetCurrency === 'USD' ? valueUSD : valueBRL,
+      unitPrice,
+      displayValue: numericQty * unitPrice,
       change24h
     };
   }
