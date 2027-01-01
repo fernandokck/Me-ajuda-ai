@@ -644,6 +644,21 @@ export const finance = {
     const idx = list.findIndex((r) => String(r.id) === strId || r.id === numericId);
     if (idx === -1) throw new Error('Regra recorrente não encontrada.');
 
+    // Entries of earlier months are recognised by the link to the rule or, in old records, by
+    // equal name and amount. Those change now, so the link is saved first: without it the next
+    // sync would create every past month again.
+    this.generateRecurring(cleanEmail);
+    const linked = this.getTransactions(cleanEmail).filter((t) => String(t.recorrenteId) === strId).map((t) => String(t.id));
+    if (isSupabaseConfigured && supabase && linked.length) {
+      const { error } = await supabase
+        .from('transactions')
+        .update({ recorrente_id: strId })
+        .in('id', linked)
+        .eq('user_email', cleanEmail)
+        .is('recorrente_id', null);
+      if (error) throw new Error('Sem conexão agora. Tente salvar de novo em instantes.');
+    }
+
     list[idx] = {
       ...list[idx],
       tipo,

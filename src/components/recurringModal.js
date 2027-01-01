@@ -4,7 +4,7 @@
  * due dates, category filtering, search without flicker, and deletion/management.
  */
 
-import { icon, catIcon, txIcon } from '../utils/icon.js';
+import { icon, catIcon, txIcon, esc } from '../utils/icon.js';
 import {
   finance,
   fmtBRL,
@@ -13,6 +13,8 @@ import {
   CATEGORIES
 } from '../services/finance.js';
 import { showToast } from './toast.js';
+import { confirmDialog } from './confirmDialog.js';
+import { openRecurringEditSheet } from './recurringEditSheet.js';
 
 export function openRecurringModal(user, onDataChanged) {
   const existing = document.getElementById('recurring-full-modal');
@@ -306,7 +308,7 @@ export function openRecurringModal(user, onDataChanged) {
                 <div class="full-rec-left">
                   <div class="full-rec-icon">${rowIcon}</div>
                   <div>
-                    <strong class="full-rec-title">${r.desc}</strong>
+                    <strong class="full-rec-title">${esc(r.desc)}</strong>
                     <div class="full-rec-meta">
                       <span class="recurring-day-pill">Vence todo dia ${r.diaVencimento}</span>
                       <span class="tag ${TAG_CLASSES[r.tipo] || 'tag-contafixa'}">
@@ -314,7 +316,7 @@ export function openRecurringModal(user, onDataChanged) {
                       </span>
                       ${
                         r.subcategoria
-                          ? `<span class="category-sub-pill">${rowIcon} ${r.subcategoria}</span>`
+                          ? `<span class="category-sub-pill">${rowIcon} ${esc(r.subcategoria)}</span>`
                           : ''
                       }
                     </div>
@@ -324,7 +326,10 @@ export function openRecurringModal(user, onDataChanged) {
                   <strong class="full-rec-val" style="color: ${isIncome ? 'var(--green)' : 'var(--text-main)'};">
                     ${isIncome ? '+' : '-'} ${fmtBRL(r.valor)}
                   </strong>
-                  <button class="btn-del btn-modal-del-rec" data-id="${r.id}" title="Excluir regra de recorrência">${icon('x', 18)}</button>
+                  <span class="full-rec-actions">
+                    <button class="btn-action-icon btn-modal-edit-rec" data-id="${esc(r.id)}" aria-label="Editar ${esc(r.desc)}">${icon('pencil', 18)}</button>
+                    <button class="btn-del btn-modal-del-rec" data-id="${esc(r.id)}" aria-label="Excluir ${esc(r.desc)}">${icon('trash', 18)}</button>
+                  </span>
                 </div>
               </div>
             `;
@@ -337,10 +342,28 @@ export function openRecurringModal(user, onDataChanged) {
     // Update footer count
     footerCount.innerHTML = `Exibindo <strong>${filtered.length}</strong> de <strong>${list.length}</strong> regras recorrentes`;
 
+    listContainer.querySelectorAll('.btn-modal-edit-rec').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const rule = list.find((r) => String(r.id) === btn.dataset.id);
+        openRecurringEditSheet(userEmail, rule, () => {
+          refreshData();
+          if (onDataChanged) onDataChanged();
+        });
+      });
+    });
+
     // Rebind deletion buttons
     listContainer.querySelectorAll('.btn-modal-del-rec').forEach((btn) => {
       btn.addEventListener('click', async () => {
         const id = isNaN(btn.dataset.id) ? btn.dataset.id : Number(btn.dataset.id);
+        const rule = list.find((r) => String(r.id) === btn.dataset.id);
+        const ok = await confirmDialog({
+          title: `Excluir ${rule.desc}?`,
+          text: 'Ela deixa de se repetir nos próximos meses. O que já foi lançado continua.',
+          confirmLabel: 'Excluir',
+          danger: true
+        });
+        if (!ok) return;
         await finance.deleteRecurring(userEmail, id);
         showToast('Regra de recorrência removida.', 'info');
         refreshData();

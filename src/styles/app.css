@@ -193,6 +193,11 @@ button.row, .row-hit { cursor: pointer; }
 .settings .row-main small { white-space: normal; }
 .form-error { color: var(--red); font-size: 14px; margin-bottom: 12px; }
 
+/* ---------- recurring list ---------- */
+.full-rec-actions { display: flex; }
+.full-rec-actions button { width: 40px; height: 40px; }
+.full-rec-actions .btn-action-icon:hover { background: var(--surface); color: var(--text-main); }
+
 /* ---------- to-do list ---------- */
 .task { gap: 4px; }
 .task .row-main strong { white-space: normal; overflow-wrap: anywhere; }
