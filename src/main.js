@@ -16,6 +16,7 @@ import { debtService } from './services/debt.js';
 import { taskService } from './services/tasks.js';
 import { subscriptionService } from './services/subscription.js';
 import { reminders } from './services/reminders.js';
+import { usage } from './services/usage.js';
 import { pwa } from './services/pwa.js';
 import { storage } from './services/storage.js';
 import { moveVisitor, moveSyncedUser } from './services/migration.js';
@@ -30,6 +31,7 @@ import { renderHistoricoView } from './components/historico.js';
 import { renderMetasView } from './components/metas.js';
 import { renderScoreView } from './components/score.js';
 import { renderAchievements } from './components/achievements.js';
+import { renderAdminPanel } from './components/adminPanel.js';
 import { renderProfile } from './components/profile.js';
 import { renderBottomNav } from './components/bottomNav.js';
 import { openTransactionSheet } from './components/transactionSheet.js';
@@ -47,6 +49,10 @@ class App {
   async init() {
     this.applyTheme();
     pwa.init();
+    // An installed app can stay open for days
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) usage.noteOpen(auth.getCurrentUser()?.email);
+    });
 
     auth.onAuthStateChanged(async (user) => {
       if (!user) {
@@ -58,6 +64,7 @@ class App {
 
         finance.generateRecurring(user.email);
         reminders.refresh(user.email);
+        usage.noteOpen(user.email);
         const profile = gamification.getProfile(user.email);
         if (!profile) {
           this.renderOnboardingScreen(user);
@@ -159,6 +166,8 @@ class App {
   /** Header, section tabs and navigation for the current screen. */
   renderChrome(user, profile) {
     const accountTabs = { perfil: 'Conta', score: 'Score', ach: 'Conquistas' };
+    if (subscriptionService.getSubscription(user.email).isAdmin) accountTabs.painel = 'Painel';
+    else if (this.currentTab === 'painel') this.currentTab = 'perfil';
     const inAccount = this.currentTab in accountTabs;
     const firstName = (profile?.nome || user.name || '').trim().split(' ')[0];
     const titles = { dash: firstName ? `Olá, ${firstName}` : 'Início', carteira: 'Carteira', historico: 'Evolução', metas: 'Metas' };
@@ -212,6 +221,8 @@ class App {
       renderScoreView(content, user);
     } else if (this.currentTab === 'ach') {
       renderAchievements(content, user);
+    } else if (this.currentTab === 'painel') {
+      renderAdminPanel(content);
     } else if (this.currentTab === 'perfil') {
       renderProfile(
         content,

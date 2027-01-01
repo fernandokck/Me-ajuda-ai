@@ -205,3 +205,102 @@ create policy "Usuario acessa apenas os proprios dados" on public.tasks for all 
   using (user_email = lower((select auth.jwt() ->> 'email')))
   with check (user_email = lower((select auth.jwt() ->> 'email')));
 create trigger note_deleted after delete on public.tasks for each row execute function public.note_deleted_record();
+
+-- Uso do app por dia (um registro por pessoa e dia, sem dados financeiros) e painel do administrador.
+create table if not exists private.user_activity (
+  user_id uuid not null references auth.users (id) on delete cascade,
+  dia date not null,
+  agiu boolean not null default false,
+  primary key (user_id, dia)
+);
+create index if not exists user_activity_dia_idx on private.user_activity (dia);
+alter table private.user_activity enable row level security;
+revoke all on private.user_activity from public, anon, authenticated;
+
+-- A pessoa abriu o app hoje
+create or replace function public.registrar_acesso() returns void
+language sql security definer set search_path to '' as $$
+  insert into private.user_activity (user_id, dia)
+  select u.id, (now() at time zone 'America/Sao_Paulo')::date from auth.users u where u.id = (select auth.uid())
+  on conflict do nothing;
+$$;
+revoke all on function public.registrar_acesso() from public, anon;
+grant execute on function public.registrar_acesso() to authenticated;
+
+-- A pessoa criou, mudou ou apagou algo. Lançamentos gerados sozinhos pelas contas recorrentes não contam.
+create or replace function private.note_activity() returns trigger
+language plpgsql security definer set search_path to '' as $$
+declare r jsonb := to_jsonb(case when tg_op = 'DELETE' then old else new end);
+begin
+  if auth.uid() is null or (tg_table_name = 'transactions' and tg_op = 'INSERT' and r ->> 'recorrente_id' is not null) then
+    return null;
+  end if;
+  insert into private.user_activity (user_id, dia, agiu)
+  values (auth.uid(), (now() at time zone 'America/Sao_Paulo')::date, true)
+  on conflict (user_id, dia) do update set agiu = true where not private.user_activity.agiu;
+  return null;
+exception when others then
+  return null; -- a contagem nunca impede alguém de salvar
+end $$;
+revoke all on function private.note_activity() from public, anon, authenticated;
+
+create trigger note_activity after insert or update or delete on public.transactions for each row execute function private.note_activity();
+create trigger note_activity after insert or update or delete on public.recurring_rules for each row execute function private.note_activity();
+create trigger note_activity after insert or update or delete on public.wallets for each row execute function private.note_activity();
+create trigger note_activity after insert or update or delete on public.debts for each row execute function private.note_activity();
+create trigger note_activity after insert or update or delete on public.tasks for each row execute function private.note_activity();
+create trigger note_activity after update on public.profiles for each row
+  when (new.budgets is distinct from old.budgets) execute function private.note_activity();
+
+-- Números gerais para o administrador. Não devolve nome, e-mail nem valores de ninguém.
+create or replace function public.painel_admin() returns jsonb
+language plpgsql stable security definer set search_path to '' as $$
+declare hoje date := (now() at time zone 'America/Sao_Paulo')::date;
+begin
+  if not exists (
+    select 1 from auth.users u join public.user_access a on a.user_email = lower(u.email)
+    where u.id = auth.uid() and u.email_confirmed_at is not null and a.is_admin
+  ) then
+    raise exception 'Acesso restrito ao administrador' using errcode = '42501';
+  end if;
+  return (
+    with pessoas as (
+      select id, lower(email) email, (created_at at time zone 'America/Sao_Paulo')::date dia from auth.users where email_confirmed_at is not null
+    ), uso as (
+      select a.user_id, a.dia, a.agiu from private.user_activity a join pessoas p on p.id = a.user_id
+    )
+    select jsonb_build_object(
+      'hoje', hoje,
+      'cadastros', jsonb_build_object(
+        'total', (select count(*) from pessoas),
+        'd7', (select count(*) from pessoas where dia > hoje - 7),
+        'd30', (select count(*) from pessoas where dia > hoje - 30),
+        'sem_confirmar', (select count(*) from auth.users where email_confirmed_at is null)),
+      'abriram', (select jsonb_build_object(
+        'hoje', count(distinct user_id) filter (where dia = hoje),
+        'd7', count(distinct user_id) filter (where dia > hoje - 7),
+        'd30', count(distinct user_id) filter (where dia > hoje - 30)) from uso),
+      'agiram', (select jsonb_build_object(
+        'hoje', count(distinct user_id) filter (where dia = hoje),
+        'd7', count(distinct user_id) filter (where dia > hoje - 7),
+        'd30', count(distinct user_id) filter (where dia > hoje - 30)) from uso where agiu),
+      'dias', (select jsonb_agg(jsonb_build_object('dia', d::date,
+          'abriram', (select count(*) from uso where uso.dia = d::date),
+          'agiram', (select count(*) from uso where uso.dia = d::date and agiu)) order by d)
+        from generate_series(hoje - 29, hoje, interval '1 day') d),
+      'meses', (select jsonb_agg(jsonb_build_object('mes', to_char(m, 'YYYY-MM'),
+          'novos', (select count(*) from pessoas where date_trunc('month', pessoas.dia) = m)) order by m)
+        from generate_series(date_trunc('month', hoje::timestamp) - interval '5 months', date_trunc('month', hoje::timestamp), interval '1 month') m),
+      'recursos', jsonb_build_object(
+        'lancamentos', (select count(*) from pessoas p where exists (select 1 from public.transactions x where lower(x.user_email) = p.email)),
+        'recorrentes', (select count(*) from pessoas p where exists (select 1 from public.recurring_rules x where lower(x.user_email) = p.email)),
+        'carteira', (select count(*) from pessoas p where exists (select 1 from public.wallets x where lower(x.user_email) = p.email)),
+        'metas', (select count(*) from pessoas p where exists (select 1 from public.profiles x where x.id = p.id and jsonb_typeof(x.budgets) = 'object' and x.budgets <> '{}'::jsonb)),
+        'dividas', (select count(*) from pessoas p where exists (select 1 from public.debts x where lower(x.user_email) = p.email)),
+        'tarefas', (select count(*) from pessoas p where exists (select 1 from public.tasks x where x.user_email = p.email)),
+        'avisos', (select count(*) from pessoas p where exists (select 1 from public.push_subscriptions x where x.user_email = p.email)))
+    )
+  );
+end $$;
+revoke all on function public.painel_admin() from public, anon;
+grant execute on function public.painel_admin() to authenticated;
