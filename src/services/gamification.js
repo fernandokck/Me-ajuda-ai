@@ -247,6 +247,23 @@ export const gamification = {
     return profile;
   },
 
+  /** Changes only the yearly savings goal. Saved in the cloud first, which wins on the next sync. */
+  async updateYearlyGoal(userEmail, meta) {
+    const cleanEmail = (userEmail || '').trim().toLowerCase();
+    if (isSupabaseConfigured && supabase) {
+      const { error } = await supabase
+        .from('profiles')
+        .update({ meta, updated_at: new Date().toISOString() })
+        .eq('user_email', cleanEmail);
+      if (error) throw new Error('Sem conexão agora. Tente salvar de novo em instantes.');
+    }
+    const profile = { ...this.getProfile(cleanEmail), meta };
+    storage.set(`perfil_${cleanEmail}`, profile);
+    // Steps already reached under the new goal are not news
+    storage.set(`notified_milestone_${userEmail}`, finance.calculateYearlySavingsProgress(cleanEmail).milestoneTier);
+    return profile;
+  },
+
   calculateAchievements(userEmail) {
     const perfil = this.getProfile(userEmail);
     const transacoes = finance.getTransactions(userEmail);

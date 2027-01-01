@@ -9,6 +9,7 @@ import { reminders } from '../services/reminders.js';
 import { toggleReminders, REMINDER_HINT } from './reminderToggle.js';
 import { showToast } from './toast.js';
 import { openProfileModal } from './profileModal.js';
+import { openGoalSheet } from './goalSheet.js';
 import { showBadgeModal3D } from './badgeModal.js';
 import { openFinancialReportModal } from './reportModal.js';
 import { openUpgradeModal } from './upgradeModal.js';
@@ -129,9 +130,10 @@ export function renderProfile(container, user, onResetOnboarding, onProfileUpdat
           <div>
             <h3 style="margin-top: 2px; font-size: 16px;">Meta de Economia para o Ano</h3>
           </div>
-          <button id="btn-share-savings-goal" class="btn btn-secondary btn-xs" title="Compartilhar progresso da meta">
-            Compartilhar
-          </button>
+          <div class="head-actions">
+            <button id="btn-edit-savings-goal" class="btn btn-primary btn-xs">${icon('pencil', 16)}${profile.meta ? 'Editar meta' : 'Definir meta'}</button>
+            ${profile.meta ? '<button id="btn-share-savings-goal" class="btn btn-secondary btn-xs">Compartilhar</button>' : ''}
+          </div>
         </div>
 
         <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; margin: 6px 0 2px;">
@@ -153,9 +155,11 @@ export function renderProfile(container, user, onResetOnboarding, onProfileUpdat
         </div>
 
         <div style="display: flex; justify-content: space-between; font-size: 11.5px; color: var(--text-muted);">
-          <span>Próximo marco: <strong>${savings.nextMilestonePct}%</strong></span>
+          ${profile.meta ? `<span>Próximo marco: <strong>${savings.nextMilestonePct}%</strong></span>` : '<span>Defina quanto quer guardar neste ano para acompanhar aqui.</span>'}
           ${
-            savings.remainingToNextMilestone > 0
+            !profile.meta
+              ? ''
+              : savings.remainingToNextMilestone > 0
               ? `<span>Faltam <strong>${fmtBRL(savings.remainingToNextMilestone)}</strong> para o próximo marco</span>`
               : `<span>Meta anual 100% atingida!</span>`
           }
@@ -236,7 +240,7 @@ export function renderProfile(container, user, onResetOnboarding, onProfileUpdat
         </p>
 
         <div style="display: flex; flex-direction: column; gap: 10px;">
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px;">
             <button id="btn-export-backup" class="btn btn-secondary btn-sm" style="display: flex; align-items: center; justify-content: center; gap: 6px;">
               ${icon('download', 16)} Baixar Backup (JSON)
             </button>
@@ -313,6 +317,14 @@ export function renderProfile(container, user, onResetOnboarding, onProfileUpdat
       });
     });
   }
+
+  container.querySelector('#btn-edit-savings-goal').addEventListener('click', () => {
+    openGoalSheet(user.email, profile.meta, (updated) => {
+      const y = window.scrollY;
+      onProfileUpdated?.(updated);
+      window.scrollTo(0, y);
+    });
+  });
 
   // Bind share yearly savings goal
   const btnShareGoal = container.querySelector('#btn-share-savings-goal');
