@@ -46,7 +46,8 @@ export const storage = {
       recorrentes: this.get('rec_' + cleanEmail, []),
       carteira: this.get('wallets_' + cleanEmail, []),
       budgets: this.get('budgets_' + cleanEmail, {}),
-      dividas: this.get('debts_' + cleanEmail, [])
+      dividas: this.get('debts_' + cleanEmail, []),
+      tarefas: this.get('tasks_' + cleanEmail, [])
     };
     return JSON.stringify(data, null, 2);
   },
@@ -61,7 +62,8 @@ export const storage = {
       if (Array.isArray(data.carteira)) this.set('wallets_' + cleanEmail, data.carteira);
       if (data.budgets) this.set('budgets_' + cleanEmail, data.budgets);
       if (Array.isArray(data.dividas)) this.set('debts_' + cleanEmail, data.dividas);
-      this.set('restored_' + cleanEmail, ['transactions', 'recurring_rules', 'wallets', 'debts']);
+      if (Array.isArray(data.tarefas)) this.set('tasks_' + cleanEmail, data.tarefas.map((t) => ({ ...t, enviar: true })));
+      this.set('restored_' + cleanEmail, ['transactions', 'recurring_rules', 'wallets', 'debts', 'tasks']);
       return { success: true, count: (data.transacoes?.length || 0) + (data.carteira?.length || 0) + (data.dividas?.length || 0) };
     } catch (e) {
       console.error('Import data error:', e);

@@ -183,3 +183,25 @@ begin
 end $$;
 
 commit;
+
+-- Lista de tarefas do mês. O custo informado vira um lançamento em transactions (tx_id).
+create table if not exists public.tasks (
+  id text primary key,
+  user_email text not null check (user_email = lower(user_email)),
+  mes text not null check (mes ~ '^\d{4}-(0[1-9]|1[0-2])$'),
+  titulo text not null check (length(titulo) between 1 and 200),
+  categoria text not null default 'Outros' check (length(categoria) < 100),
+  feito boolean not null default false,
+  custo numeric check (custo >= 0),
+  tx_id text,
+  criado_em timestamptz not null default now(),
+  atualizado_em timestamptz not null default now()
+);
+create index if not exists tasks_user_email_idx on public.tasks (user_email);
+alter table public.tasks enable row level security;
+revoke all on public.tasks from anon, authenticated;
+grant select, insert, update, delete on public.tasks to authenticated;
+create policy "Usuario acessa apenas os proprios dados" on public.tasks for all to authenticated
+  using (user_email = lower((select auth.jwt() ->> 'email')))
+  with check (user_email = lower((select auth.jwt() ->> 'email')));
+create trigger note_deleted after delete on public.tasks for each row execute function public.note_deleted_record();

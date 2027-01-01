@@ -13,6 +13,7 @@ import { gamification } from './services/gamification.js';
 import { finance } from './services/finance.js';
 import { walletService } from './services/wallet.js';
 import { debtService } from './services/debt.js';
+import { taskService } from './services/tasks.js';
 import { subscriptionService } from './services/subscription.js';
 import { reminders } from './services/reminders.js';
 import { pwa } from './services/pwa.js';
@@ -83,6 +84,7 @@ class App {
           gamification.syncProfileFromCloud(user),
           walletService.syncWithCloud(user),
           debtService.syncWithCloud(user),
+          taskService.syncWithCloud(user),
           subscriptionService.syncWithCloud(user)
         ]).finally(() => {
           if (this.syncing === run) this.syncing = null;

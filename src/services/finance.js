@@ -135,11 +135,13 @@ export function monthKey(dateString) {
 }
 
 export function curMonthKey() {
-  return new Date().toISOString().slice(0, 7);
+  return todayKey().slice(0, 7);
 }
 
+/** Today where the person is. In UTC the day would turn at 9 p.m. in Brazil. */
 export function todayKey() {
-  return new Date().toISOString().slice(0, 10);
+  const d = new Date();
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
 export function monthLabel(key) {
@@ -490,7 +492,7 @@ export const finance = {
     return transacoes;
   },
 
-  async addTransaction(userEmail, { tipo, data, desc, valor, subcategoria, recorrente, diaVencimento, moeda = 'BRL' }) {
+  async addTransaction(userEmail, { tipo, data, desc, valor, subcategoria, recorrente, diaVencimento, moeda = 'BRL', id = generateUUID() }) {
     const cleanEmail = (userEmail || '').trim().toLowerCase();
     let numericVal = typeof valor === 'number' ? valor : parseFloat(String(valor).replace(/\./g, '').replace(',', '.'));
     if (isNaN(numericVal)) numericVal = parseFloat(valor);
@@ -500,7 +502,7 @@ export const finance = {
     }
 
     const txList = this.getTransactions(cleanEmail);
-    const newTxId = generateUUID();
+    const newTxId = id;
 
     if (recorrente) {
       const venc = parseInt(diaVencimento, 10);

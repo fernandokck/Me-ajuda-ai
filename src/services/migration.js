@@ -6,10 +6,11 @@ import { supabase, isSupabaseConfigured } from './supabase.js';
 import { finance } from './finance.js';
 import { walletService } from './wallet.js';
 import { debtService } from './debt.js';
+import { taskService } from './tasks.js';
 
 const OLD_HOST = 'meajudaai.netlify.app';
 const NEW_URL = 'https://meajudaai-six.vercel.app/';
-const DATA_KEY = /^meajuda_(tx|rec|wallets|debts|perfil)_/;
+const DATA_KEY = /^meajuda_(tx|rec|wallets|debts|tasks|perfil)_/;
 
 export const onOldHost = () => window.location.hostname === OLD_HOST;
 
@@ -19,8 +20,10 @@ async function everythingInCloud(email) {
     transactions: finance.getTransactions(email),
     recurring_rules: finance.getRecurring(email),
     wallets: walletService.getWallets(email),
-    debts: debtService.getDebts(email)
+    debts: debtService.getDebts(email),
+    tasks: taskService.getAll(email)
   };
+  if (local.tasks.some((t) => t.enviar)) return false;
   for (const [table, rows] of Object.entries(local)) {
     const ids = rows.map((r) => String(r.id));
     for (let i = 0; i < ids.length; i += 100) {

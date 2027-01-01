@@ -17,6 +17,8 @@ import { openRecurringModal } from './recurringModal.js';
 import { openTransactionEditModal } from './transactionEditModal.js';
 import { openDebtModal } from './debtModal.js';
 import { openDebtEditModal } from './debtEditModal.js';
+import { taskService, shiftMonth } from '../services/tasks.js';
+import { openTaskSheet, taskRow, toggleTask, monthName as nameOf } from './taskSheet.js';
 
 const MONTHS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const isIncome = (t) => t.tipo === 'salario' || t.tipo === 'freelance';
@@ -47,6 +49,25 @@ function dayStrip(expenses, monthKeyStr, today) {
   }).join('');
 }
 
+/** The month's to-do list: what is pending, and the costs still to be informed. */
+function taskPanel(tasks, last, monthName, lastName) {
+  const pending = tasks.itens.filter((t) => !t.feito);
+  const ask = (n, name, id) =>
+    n ? `<button class="remind-btn" id="${id}">Informar o custo de ${n} ${n === 1 ? 'tarefa' : 'tarefas'} de ${name}</button>` : '';
+  return `
+    <section class="panel" id="task-panel">
+      <div class="panel-head"><h2>Tarefas de ${monthName}</h2><button class="link" id="btn-open-tasks">${tasks.itens.length ? 'Abrir lista' : 'Criar lista'}</button></div>
+      ${
+        tasks.itens.length
+          ? `<span class="meter"><i style="width:${(tasks.feitos / tasks.itens.length) * 100}%"></i></span>
+             <p class="panel-note">${tasks.feitos} de ${tasks.itens.length} ${tasks.itens.length === 1 ? 'feita' : 'feitas'}${tasks.total ? `<b>${esc(fmtBRL(tasks.total))} nos gastos</b>` : ''}</p>
+             ${pending.length ? `<div class="rows">${pending.slice(0, 4).map(taskRow).join('')}</div>` : ''}`
+          : '<p class="panel-note">Anote o que precisa fazer no mês. O custo de cada item feito entra nos seus gastos.</p>'
+      }
+      ${ask(tasks.falta.length, monthName, 'btn-task-costs')}${ask(last.falta.length, lastName, 'btn-task-costs-last')}
+    </section>`;
+}
+
 export function renderDashboard(container, user, onDataChanged, onNavigateTab, onAdd) {
   const userEmail = user.email;
   const month = curMonthKey();
@@ -57,6 +78,8 @@ export function renderDashboard(container, user, onDataChanged, onNavigateTab, o
   const debts = debtService.getSummary(userEmail);
   const score = scoreEngine.calculateScore(userEmail);
   const recurring = finance.getRecurring(userEmail).length;
+  const tasks = taskService.getMonth(userEmail, month);
+  const lastMonth = shiftMonth(month, -1);
 
   const txs = [...kpis.transactions].sort((a, b) => b.data.localeCompare(a.data));
   const expenses = txs.filter(isExpense);
@@ -101,6 +124,7 @@ export function renderDashboard(container, user, onDataChanged, onNavigateTab, o
                 </section>`
               : ''
           }
+          ${taskPanel(tasks, taskService.getMonth(userEmail, lastMonth), monthName, nameOf(lastMonth))}
           <section class="panel">
             <div class="panel-head"><h2>Últimos lançamentos</h2>${txs.length ? '<button class="link" id="btn-open-tx">Ver todos</button>' : ''}</div>
             ${
@@ -172,6 +196,18 @@ export function renderDashboard(container, user, onDataChanged, onNavigateTab, o
     const status = await toggleReminders(user.email);
     btn.disabled = false;
     btn.hidden = status === 'on';
+  });
+  on('#btn-open-tasks', () => openTaskSheet(user, changed));
+  on('#btn-task-costs', () => openTaskSheet(user, changed, { view: 'finish' }));
+  on('#btn-task-costs-last', () => openTaskSheet(user, changed, { mes: lastMonth, view: 'finish' }));
+  const panel = container.querySelector('#task-panel');
+  panel.addEventListener('click', (e) => {
+    const hit = e.target.closest('[data-edit]');
+    if (hit) openTaskSheet(user, changed, { view: 'edit', editId: hit.dataset.edit });
+  });
+  panel.addEventListener('change', async (e) => {
+    const item = tasks.itens.find((t) => t.id === e.target.dataset.check);
+    if (item && (await toggleTask(userEmail, item))) changed();
   });
   on('#btn-empty-add', onAdd);
   on('#btn-goto-metas', () => onNavigateTab('metas'));

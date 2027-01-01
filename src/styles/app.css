@@ -193,6 +193,34 @@ button.row, .row-hit { cursor: pointer; }
 .settings .row-main small { white-space: normal; }
 .form-error { color: var(--red); font-size: 14px; margin-bottom: 12px; }
 
+/* ---------- to-do list ---------- */
+.task { gap: 4px; }
+.task .row-main strong { white-space: normal; overflow-wrap: anywhere; }
+.task.done .row-main strong { color: var(--text-muted); text-decoration: line-through; }
+.task-check { width: 44px; height: 44px; flex: none; display: grid; place-items: center; margin-left: -10px; cursor: pointer; }
+.task-check > * { grid-area: 1 / 1; }
+.task-check input { appearance: none; width: 24px; height: 24px; margin: 0; border: 2px solid var(--border-strong); border-radius: 7px; cursor: pointer; transition: background-color 0.16s ease, border-color 0.16s ease; }
+.task-check input:checked { background: var(--brand); border-color: var(--brand); }
+.task-check .ic { color: var(--on-brand); stroke-width: 3; opacity: 0; pointer-events: none; }
+.task-check input:checked + .ic { opacity: 1; }
+.flip .ic { transform: rotate(180deg); }
+.task-month { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; border-radius: var(--radius-md); background: var(--well); font-weight: 600; }
+.task-add { display: flex; gap: 8px; margin-bottom: 16px; }
+.task-add .input { flex: 1; min-width: 0; }
+.task-add .btn { flex: none; width: 48px; min-height: 48px; padding: 0; }
+.task-month + .task-add ~ .panel-note, #task-panel .meter + .panel-note { margin-top: 8px; }
+.task-foot { position: sticky; bottom: -20px; margin: 8px -20px -20px; padding: 12px 20px 20px; background: var(--surface-card); }
+.task-foot p, .task-help { color: var(--text-soft); font-size: 14px; }
+.task-help { margin-bottom: 16px; }
+.sheet-head:has([data-back]) { justify-content: flex-start; margin-left: -12px; } .sheet-head [data-back] ~ [data-close] { margin-left: auto; }
+.task-cost { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 8px; min-width: 0; margin: 0 0 16px; padding: 0; border: 0; }
+.task-cost legend { margin-bottom: 6px; padding: 0; font-weight: 500; overflow-wrap: anywhere; }
+.task-cost .input { width: 100%; }
+.task-money { position: relative; display: block; }
+.task-money span { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); }
+.task-money .input { padding-left: 42px; font-variant-numeric: tabular-nums; }
+.task-del { margin-top: 8px; color: var(--red); }
+
 /* ---------- sheets and dialogs ---------- */
 .badge-modal-backdrop { background: var(--shade); backdrop-filter: none; -webkit-backdrop-filter: none; animation-duration: 0.18s; }
 .profile-modal-card, .full-view-modal-card, .upgrade-modal-card { background: var(--surface-card); border: 0; border-radius: 18px; box-shadow: var(--shadow-lg); animation: none; }
