@@ -3,6 +3,7 @@ import { finance, getBRLValue, monthKey, curMonthKey, todayKey, prevMonthKey, fm
 import { budgetService } from './budget.js';
 import { walletService } from './wallet.js';
 import { debtService } from './debt.js';
+import { paidTxIds } from './paid.js';
 import { scoreEngine } from './score.js';
 
 export const MONTHS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
@@ -70,6 +71,7 @@ export function buildReport(email, month) {
   const all = finance.getTransactions(email);
   const kpis = finance.calculateMonthKPIs(email, month);
   const today = todayKey();
+  const paid = paidTxIds(email);
   const isCurrent = month === curMonthKey();
   const txs = kpis.transactions;
   const expenses = txs.filter(isExpense);
@@ -110,7 +112,7 @@ export function buildReport(email, month) {
     out: kpis.despesa,
     invest: kpis.invest,
     saldo: kpis.saldo,
-    due: isCurrent ? sum(expenses.filter((t) => t.data > today)) : 0,
+    due: isCurrent ? sum(expenses.filter((t) => t.data > today && !paid.has(String(t.id)))) : 0,
     empty: !txs.length,
     count: txs.length,
     cats,

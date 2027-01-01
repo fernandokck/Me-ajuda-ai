@@ -206,6 +206,10 @@ button.row, .row-hit { cursor: pointer; }
 .usage-key i { width: 10px; height: 10px; border-radius: 3px; background: var(--brand); }
 .usage-key .soft { background: color-mix(in srgb, var(--brand) 35%, var(--well)); }
 
+.debt .row-main small { white-space: normal; }
+.debt .row-main small.pos { color: var(--green); } .debt .row-main small.neg { color: var(--red); }
+#pay-sheet .panel-figure small { display: block; margin: 6px 0 0; }
+
 /* ---------- recurring list ---------- */
 .full-rec-actions { display: flex; }
 .full-rec-actions button { width: 40px; height: 40px; }
@@ -294,6 +298,8 @@ body .badge-modal-backdrop .full-view-header .badge-modal-close, .profile-modal-
 .full-view-filter-pills { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-bottom: 12px; padding: 2px; flex: none; }
 .full-view-filter-pills > * { flex: none; }
 .full-view-table-container { border: 0; background: none; }
+.full-view-content { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.full-view-content > * { flex: none; }
 .full-rec-list, .full-rec-card { background: none; }
 .full-rec-card { padding: 12px 0; border-bottom: 1px solid var(--border); border-radius: 0; }
 .upgrade-backdrop { background: var(--shade); backdrop-filter: none; }

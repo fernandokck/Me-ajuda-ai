@@ -3,15 +3,14 @@
  */
 import { reminders } from '../services/reminders.js';
 import { toggleReminders } from './reminderToggle.js';
-import confetti from 'canvas-confetti';
 import { finance, fmtBRL, fmtCurrencyTx, getBRLValue, curMonthKey, todayKey, TAG_LABELS } from '../services/finance.js';
 import { budgetService } from '../services/budget.js';
 import { debtService } from '../services/debt.js';
+import { paidTxIds } from '../services/paid.js';
+import { openPayInstallmentSheet } from './payInstallmentSheet.js';
 import { scoreEngine } from '../services/score.js';
 import { pwa } from '../services/pwa.js';
 import { icon, txIcon, catIcon, esc, money } from '../utils/icon.js';
-import { showToast } from './toast.js';
-import { confirmDialog } from './confirmDialog.js';
 import { openTransactionsModal } from './transactionsModal.js';
 import { openRecurringModal } from './recurringModal.js';
 import { openTransactionEditModal } from './transactionEditModal.js';
@@ -33,12 +32,12 @@ const row = (t, sub) => `
     <span class="row-val ${isIncome(t) ? 'pos' : ''}">${isIncome(t) ? '+' : ''}${esc(fmtCurrencyTx(t.valor, t.moeda))}</span>
   </button>`;
 
-function dayStrip(expenses, monthKeyStr, today) {
+function dayStrip(expenses, monthKeyStr, today, isDue) {
   const [y, m] = monthKeyStr.split('-').map(Number);
   const days = new Date(y, m, 0).getDate();
   const paid = Array(days + 1).fill(0);
   const due = Array(days + 1).fill(0);
-  expenses.forEach((t) => ((t.data > today ? due : paid)[dayOf(t.data)] += value(t)));
+  expenses.forEach((t) => ((isDue(t) ? due : paid)[dayOf(t.data)] += value(t)));
   const max = Math.max(...paid, ...due, 1);
   const height = (v) => (v ? Math.max(5, Math.sqrt(v / max) * 100) : 0); // square root: a rent day must not flatten the rest
   return Array.from({ length: days }, (_, i) => {
@@ -47,6 +46,15 @@ function dayStrip(expenses, monthKeyStr, today) {
     const label = `${d} de ${MONTHS[m - 1]}: ${total ? fmtBRL(total) : 'sem gastos'}`;
     return `<button class="day ${d === dayOf(today) ? 'today' : ''} ${due[d] ? 'due' : ''}" data-day="${d}" data-label="${esc(label)}" aria-label="${esc(label)}" style="--h:${height(total).toFixed(1)}%;--i:${i}"><i></i></button>`;
   }).join('');
+}
+
+/** When the next installment is due, and whether this month's is already paid. */
+function debtStatus(d, month, today) {
+  const date = `${dayOf(d.due)} de ${MONTHS[Number(d.due.slice(5, 7)) - 1]}`;
+  if (d.due < today) return `<small class="neg">Venceu em ${date}</small>`;
+  if (d.due.slice(0, 7) <= month) return `<small>Vence em ${date}</small>`;
+  const paidNow = d.historico.some((h) => (h.vencimento || h.data || '').startsWith(month));
+  return `<small class="${paidNow ? 'pos' : ''}">${paidNow ? `Parcela de ${MONTHS[Number(month.slice(5, 7)) - 1]} paga. ` : ''}Próxima em ${date}</small>`;
 }
 
 /** The month's to-do list: what is pending, and the costs still to be informed. */
@@ -83,12 +91,17 @@ export function renderDashboard(container, user, onDataChanged, onNavigateTab, o
 
   const txs = [...kpis.transactions].sort((a, b) => b.data.localeCompare(a.data));
   const expenses = txs.filter(isExpense);
-  const upcoming = expenses.filter((t) => t.data > today).reverse();
-  const latest = txs.filter((t) => t.data <= today).slice(0, 6);
+  const settled = paidTxIds(userEmail);
+  const isDue = (t) => t.data > today && !settled.has(String(t.id));
+  const upcoming = expenses.filter(isDue).reverse();
+  const latest = txs.filter((t) => t.data <= today || settled.has(String(t.id))).slice(0, 6);
   const dueTotal = upcoming.reduce((s, t) => s + value(t), 0);
   const spent = kpis.despesa - dueTotal;
   const daysInMonth = new Date(Number(month.slice(0, 4)), Number(month.slice(5, 7)), 0).getDate();
   const shortDate = (iso) => (iso === today ? 'Hoje' : `${dayOf(iso)} de ${monthName}`);
+  const openDebts = debts.ativas
+    .map((d) => ({ ...d, due: debtService.nextDue(d) }))
+    .sort((a, b) => a.due.localeCompare(b.due));
   const barClass = budget.totalPct >= 100 ? 'over' : budget.totalPct >= 80 ? 'near' : '';
 
   container.innerHTML = `
@@ -109,7 +122,7 @@ export function renderDashboard(container, user, onDataChanged, onNavigateTab, o
           <h2>Gastos de ${monthName}, dia a dia</h2>
           <output id="day-label">${dueTotal ? `${esc(fmtBRL(spent))} pagos, ${esc(fmtBRL(dueTotal))} a vencer` : `${esc(fmtBRL(spent))} até hoje`}</output>
         </div>
-        <div class="days">${dayStrip(expenses, month, today)}</div>
+        <div class="days">${dayStrip(expenses, month, today, isDue)}</div>
         <div class="days-axis"><span>1</span>${dayOf(today) > 3 && dayOf(today) < 29 ? `<span class="now" style="--x:${((dayOf(today) - 0.5) / daysInMonth) * 100}%">hoje, ${dayOf(today)}</span>` : ''}<span>${daysInMonth}</span></div>
       </section>
 
@@ -152,14 +165,14 @@ export function renderDashboard(container, user, onDataChanged, onNavigateTab, o
             ${
               debts.ativas.length
                 ? `<p class="panel-figure">${money(fmtBRL(debts.totalRestante))}<small>faltam no total</small></p>
-                   ${debts.ativas
+                   ${openDebts
                      .slice(0, 3)
                      .map(
                        (d) => `
                      <div class="debt">
                        <div class="debt-top"><span class="row-ic">${catIcon(d.categoria)}</span>
-                         <span class="row-main"><strong>${esc(d.nome)}</strong><small>${d.parcelasPagas} de ${d.totalParcelas} pagas · todo dia ${d.diaVencimento}</small></span>
-                         <button class="btn btn-secondary btn-sm" data-pay="${esc(d.id)}">Pagar ${esc(fmtBRL(d.valorParcela))}</button></div>
+                         <span class="row-main"><strong>${esc(d.nome)}</strong><small>${d.parcelasPagas} de ${d.totalParcelas} pagas</small>${debtStatus(d, month, today)}</span>
+                         ${d.due.slice(0, 7) > month ? '' : `<button class="btn btn-secondary btn-sm" data-pay="${esc(d.id)}">Pagar ${esc(fmtBRL(d.valorParcela))}</button>`}</div>
                        <span class="meter"><i style="width:${d.progressoPct}%"></i></span>
                      </div>`
                      )
@@ -236,21 +249,9 @@ export function renderDashboard(container, user, onDataChanged, onNavigateTab, o
   days.addEventListener('pointerleave', (e) => e.pointerType === 'mouse' && (label.textContent = resting));
 
   container.querySelectorAll('[data-pay]').forEach((btn) =>
-    btn.addEventListener('click', async () => {
+    btn.addEventListener('click', () => {
       const debt = debts.ativas.find((d) => String(d.id) === btn.dataset.pay);
-      if (!debt) return;
-      const n = debt.parcelasPagas + 1;
-      const ok = await confirmDialog({
-        title: `Pagar parcela ${n} de ${debt.totalParcelas}?`,
-        text: `${debt.nome}: ${fmtBRL(debt.valorParcela)}. O valor entra nas despesas deste mês.`,
-        confirmLabel: 'Pagar parcela'
-      });
-      if (!ok) return;
-      const res = await debtService.payInstallment(userEmail, debt.id, { registerExpense: true, customValor: debt.valorParcela });
-      if (!res.success) return showToast(res.error || 'Não foi possível registrar o pagamento.', 'error');
-      if (res.isQuitada) confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
-      showToast(res.isQuitada ? `Você quitou ${debt.nome}.` : `Parcela ${n} de ${debt.totalParcelas} paga.`, 'success');
-      changed();
+      if (debt) openPayInstallmentSheet(userEmail, debt, changed);
     })
   );
 

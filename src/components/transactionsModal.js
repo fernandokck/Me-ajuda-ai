@@ -211,7 +211,7 @@ export function openTransactionsModal(user, targetMonth = curMonthKey(), onDataC
     // 2. Filter by Category
     if (activeCategoryFilter !== 'all') {
       list = list.filter((t) => {
-        const itemCat = t.subcategoria || (t.tipo === 'contafixa' ? 'Moradia' : (t.tipo === 'salario' ? 'Salário / Renda' : 'Outros'));
+        const itemCat = t.subcategoria || (t.tipo === 'salario' ? 'Salário / Renda' : 'Outros');
         return itemCat === activeCategoryFilter || t.subcategoria === activeCategoryFilter;
       });
     }

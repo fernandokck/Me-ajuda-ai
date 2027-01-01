@@ -7,7 +7,7 @@
 import { storage } from './storage.js';
 import { supabase, isSupabaseConfigured } from './supabase.js';
 import { deletions } from './deletions.js';
-import { finance, todayKey } from './finance.js';
+import { finance, curMonthKey, monthKey, occurrenceDate, pad, CATEGORIES } from './finance.js';
 
 export const DEBT_CATEGORIES = [
   'Dívidas & Empréstimos',
@@ -29,6 +29,24 @@ export const DEBT_CATEGORY_ICONS = {
   'Educação & Cursos': '📚',
   'Saúde & Tratamentos': '🩺',
   'Outros Pagamentos': '📑'
+};
+
+/** Each kind of debt inside the categories used by expenses, goals and the report. */
+const EXPENSE_CATEGORY = {
+  'Veículos & Transporte': 'Transporte',
+  'Habitação & Reforma': 'Moradia',
+  'Eletrônicos & Informática': 'Shoppings / Compras',
+  'Educação & Cursos': 'Educação',
+  'Saúde & Tratamentos': 'Saúde',
+  'Outros Pagamentos': 'Outros'
+};
+export const expenseCategory = (cat) =>
+  CATEGORIES.gasto.includes(cat) ? cat : EXPENSE_CATEGORY[cat] || 'Dívidas & Empréstimos';
+
+const addMonths = (ym, n) => {
+  const [y, m] = ym.split('-').map(Number);
+  const d = new Date(y, m - 1 + n, 1);
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
 };
 
 export function getDebtCategoryIcon(cat) {
@@ -181,10 +199,26 @@ export const debtService = {
   },
 
   /**
+   * Due date of the next installment: the month after the last one paid here or, without that,
+   * the one counted from the first installment. Dates far from now mean the start was not
+   * filled in properly, so the current month is used.
+   */
+  nextDue(debt) {
+    const cur = curMonthKey();
+    const last = debt.historico[debt.historico.length - 1];
+    if (last && Number(last.parcelaNum) === debt.parcelasPagas) {
+      return occurrenceDate(addMonths(monthKey(last.vencimento || last.data), 1), debt.diaVencimento);
+    }
+    const planned = addMonths(monthKey(debt.dataInicio), debt.parcelasPagas);
+    const near = planned >= addMonths(cur, -2) && planned <= addMonths(cur, 2);
+    return occurrenceDate(near ? planned : cur, debt.diaVencimento);
+  },
+
+  /**
    * Discount / Pay an installment of a debt
    * Optionally registers an automatic expense transaction in the month's finance ledger
    */
-  async payInstallment(userEmail, id, { registerExpense = true, customDate = null, customValor = null } = {}) {
+  async payInstallment(userEmail, id, { registerExpense = true, vencimento = null, categoria = null, customValor = null } = {}) {
     const cleanEmail = (userEmail || '').trim().toLowerCase();
     const list = this.getDebts(cleanEmail);
     const idx = list.findIndex((d) => String(d.id) === String(id));
@@ -197,17 +231,17 @@ export const debtService = {
 
     const proximaParcela = debt.parcelasPagas + 1;
     const valorPago = customValor !== null && !isNaN(parseFloat(customValor)) ? parseFloat(customValor) : debt.valorParcela;
-    const dataPagamento = customDate || todayKey();
+    const dataVencimento = vencimento || this.nextDue(debt);
 
     let txId = null;
     if (registerExpense) {
       try {
         const tx = await finance.addTransaction(cleanEmail, {
           tipo: 'gasto',
-          subcategoria: debt.categoria || 'Dívidas & Empréstimos',
+          subcategoria: categoria || expenseCategory(debt.categoria),
           desc: `Parcela ${proximaParcela}/${debt.totalParcelas}x - ${debt.nome}`,
           valor: valorPago,
-          data: dataPagamento,
+          data: dataVencimento,
           moeda: debt.moeda || 'BRL'
         });
         if (tx && tx.id) {
@@ -222,7 +256,8 @@ export const debtService = {
       id: String(Date.now() + '_' + Math.random().toString(36).substr(2, 5)),
       parcelaNum: proximaParcela,
       valor: valorPago,
-      data: dataPagamento,
+      data: dataVencimento,
+      vencimento: dataVencimento,
       txId: txId || null,
       registradoEm: new Date().toISOString()
     };

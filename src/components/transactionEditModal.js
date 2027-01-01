@@ -146,8 +146,11 @@ export function openTransactionEditModal(user, transaction, onSaved) {
     }
 
     if (cats.length > 0) {
+      // A category outside the list, or none, stays as it is instead of becoming the first one
+      const sameKind = (tipo === 'investimento') === (curTipo === 'investimento') && curTipo !== 'salario' && curTipo !== 'freelance';
+      if (sameKind && !cats.includes(curSubcat)) cats = [curSubcat, ...cats];
       selectSubcat.innerHTML = cats
-        .map((c) => `<option value="${c}" ${c === curSubcat ? 'selected' : ''}>${c}</option>`)
+        .map((c) => `<option value="${c}" ${c === curSubcat ? 'selected' : ''}>${c || 'Sem categoria'}</option>`)
         .join('');
     }
   }

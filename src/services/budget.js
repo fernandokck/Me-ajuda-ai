@@ -50,7 +50,7 @@ export const budgetService = {
 
     const spentByCategory = {};
     monthTx.forEach((t) => {
-      const cat = t.subcategoria || (t.tipo === 'contafixa' ? 'Moradia' : 'Outros');
+      const cat = t.subcategoria || 'Outros';
       spentByCategory[cat] = (spentByCategory[cat] || 0) + Number(t.valor);
     });
 

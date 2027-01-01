@@ -198,7 +198,7 @@ export function openRecurringModal(user, onDataChanged) {
     // 2. Filter by Category
     if (activeCategoryFilter !== 'all') {
       filtered = filtered.filter((r) => {
-        const itemCat = r.subcategoria || (r.tipo === 'contafixa' ? 'Moradia' : (r.tipo === 'salario' ? 'Salário / Renda' : 'Outros'));
+        const itemCat = r.subcategoria || (r.tipo === 'salario' ? 'Salário / Renda' : 'Outros');
         return itemCat === activeCategoryFilter || r.subcategoria === activeCategoryFilter;
       });
     }
@@ -359,7 +359,7 @@ export function openRecurringModal(user, onDataChanged) {
         const rule = list.find((r) => String(r.id) === btn.dataset.id);
         const ok = await confirmDialog({
           title: `Excluir ${rule.desc}?`,
-          text: 'Ela deixa de se repetir nos próximos meses. O que já foi lançado continua.',
+          text: 'Ela deixa de se repetir e sai do que ainda vai vencer. O que já venceu continua nos lançamentos.',
           confirmLabel: 'Excluir',
           danger: true
         });

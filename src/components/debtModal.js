@@ -7,10 +7,10 @@
 
 import { confirmDialog } from './confirmDialog.js';
 import { icon, catIcon } from '../utils/icon.js';
-import confetti from 'canvas-confetti';
 import { debtService } from '../services/debt.js';
 import { fmtBRL } from '../services/finance.js';
 import { openDebtEditModal } from './debtEditModal.js';
+import { openPayInstallmentSheet } from './payInstallmentSheet.js';
 import { showToast } from './toast.js';
 
 export function openDebtModal(user, onDataChanged) {
@@ -199,7 +199,7 @@ export function openDebtModal(user, onDataChanged) {
                   <div class="debt-meta-row">
                     <span>${d.categoria}</span>
                     <span>·</span>
-                    <span>Vencimento todo dia <strong>${d.diaVencimento}</strong></span>
+                    <span>${isQuitada ? `Vencimento todo dia <strong>${d.diaVencimento}</strong>` : `Próxima parcela em <strong>${debtService.nextDue(d).split('-').reverse().join('/')}</strong>`}</span>
                     ${d.dataInicio ? `<span>· Início: ${d.dataInicio.split('-').reverse().join('/')}</span>` : ''}
                   </div>
                 </div>
@@ -327,45 +327,9 @@ export function openDebtModal(user, onDataChanged) {
         const debt = list.find((d) => String(d.id) === String(debtId));
         if (!debt) return;
 
-        const nextParcelaNum = debt.parcelasPagas + 1;
-        const valorFmt = fmtBRL(debt.valorParcela);
-
-        // Confirmation dialog with option to register as expense
-        showPaymentConfirmationModal({
-          debtName: debt.nome,
-          parcelaNum: nextParcelaNum,
-          totalParcelas: debt.totalParcelas,
-          valor: debt.valorParcela,
-          onConfirm: async ({ registerExpense }) => {
-            const res = await debtService.payInstallment(userEmail, debtId, {
-              registerExpense,
-              customValor: debt.valorParcela
-            });
-
-            if (res.success) {
-              if (res.isQuitada) {
-                // Fire celebration confetti!
-                confetti({
-                  particleCount: 120,
-                  spread: 70,
-                  origin: { y: 0.6 }
-                });
-                showToast(`Parabéns! Você quitou todas as parcelas de "${debt.nome}"!`, 'success');
-              } else {
-                showToast(
-                  `Parcela ${nextParcelaNum}/${debt.totalParcelas} de "${debt.nome}" paga com sucesso!${
-                    registerExpense ? ' Registrada nas despesas do mês.' : ''
-                  }`,
-                  'success'
-                );
-              }
-
-              renderList();
-              if (onDataChanged) onDataChanged();
-            } else {
-              showToast(res.error || 'Erro ao pagar parcela', 'warning');
-            }
-          }
+        openPayInstallmentSheet(userEmail, debt, () => {
+          renderList();
+          if (onDataChanged) onDataChanged();
         });
       });
     });
@@ -429,60 +393,6 @@ export function openDebtModal(user, onDataChanged) {
           drawer.classList.toggle('hidden');
         }
       });
-    });
-  }
-
-  // Payment Confirmation Dialog Helper
-  function showPaymentConfirmationModal({ debtName, parcelaNum, totalParcelas, valor, onConfirm }) {
-    const dialogBackdrop = document.createElement('div');
-    dialogBackdrop.className = 'badge-modal-backdrop';
-    dialogBackdrop.style.zIndex = '10002';
-
-    dialogBackdrop.innerHTML = `
-      <div class="profile-modal-card" style="max-width: 420px; animation: popIn3D 0.25s ease;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-          <h3 style="font-size: 16px; font-weight: 600; margin: 0;">Confirmar Pagamento</h3>
-          <button class="badge-modal-close" id="btn-dialog-close" style="position: static;">${icon('x', 18)}</button>
-        </div>
-
-        <p style="font-size: 13.5px; line-height: 1.45; margin-bottom: 14px; color: var(--text-main);">
-          Você está registrando o pagamento da parcela <strong>${parcelaNum} de ${totalParcelas}</strong> de <strong>"${debtName}"</strong> no valor de <strong>${fmtBRL(valor)}</strong>.
-        </p>
-
-        <div style="background: var(--surface-hover); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px; margin-bottom: 16px;">
-          <label style="display: flex; align-items: flex-start; gap: 10px; cursor: pointer; user-select: none;">
-            <input type="checkbox" id="chk-dialog-register-tx" checked style="margin-top: 3px; accent-color: var(--brand);">
-            <div style="font-size: 12.5px; line-height: 1.4;">
-              <strong>Lançar automaticamente nas despesas do mês</strong>
-              <div style="color: var(--text-muted); font-size: 11px; margin-top: 2px;">
-                Adiciona um gasto de ${fmtBRL(valor)} em "Dívidas & Parcelas" no mês atual.
-              </div>
-            </div>
-          </label>
-        </div>
-
-        <div style="display: flex; gap: 8px; justify-content: flex-end;">
-          <button type="button" class="btn btn-secondary btn-sm" id="btn-dialog-cancel">Cancelar</button>
-          <button type="button" class="btn btn-primary btn-sm" id="btn-dialog-confirm" style="font-weight: 600;">
-            Confirmar Pagamento
-          </button>
-        </div>
-      </div>
-    `;
-
-    document.body.appendChild(dialogBackdrop);
-
-    const closeDialog = () => dialogBackdrop.remove();
-    dialogBackdrop.querySelector('#btn-dialog-close').addEventListener('click', closeDialog);
-    dialogBackdrop.querySelector('#btn-dialog-cancel').addEventListener('click', closeDialog);
-    dialogBackdrop.addEventListener('click', (e) => {
-      if (e.target === dialogBackdrop) closeDialog();
-    });
-
-    dialogBackdrop.querySelector('#btn-dialog-confirm').addEventListener('click', () => {
-      const registerExpense = dialogBackdrop.querySelector('#chk-dialog-register-tx').checked;
-      closeDialog();
-      if (onConfirm) onConfirm({ registerExpense });
     });
   }
 

@@ -3,7 +3,7 @@
  * Allows creating and updating debts, calculating installments and total balances in real time.
  */
 
-import { icon, catIcon } from '../utils/icon.js';
+import { icon } from '../utils/icon.js';
 import { debtService, DEBT_CATEGORIES } from '../services/debt.js';
 import { fmtBRL, todayKey } from '../services/finance.js';
 import { attachCurrencyMask, formatRawToCurrency } from '../utils/mask.js';
@@ -60,7 +60,7 @@ export function openDebtEditModal(userEmail, debtToEdit = null, onSaved) {
             ${DEBT_CATEGORIES.map(
               (c) => `
               <option value="${c}" ${c === selectedCat ? 'selected' : ''}>
-                ${catIcon(c)} ${c}
+                ${c}
               </option>
             `
             ).join('')}
@@ -76,7 +76,7 @@ export function openDebtEditModal(userEmail, debtToEdit = null, onSaved) {
               inputmode="numeric" 
               class="input" 
               placeholder="0,00" 
-              value="${valorTotal > 0 ? formatRawToCurrency(valorTotal, 'BRL') : ''}"
+              value="${valorTotal > 0 ? formatRawToCurrency(Math.round(valorTotal * 100), 'BRL') : ''}"
               required
             >
           </div>
@@ -105,7 +105,7 @@ export function openDebtEditModal(userEmail, debtToEdit = null, onSaved) {
               inputmode="numeric" 
               class="input" 
               placeholder="0,00" 
-              value="${valorParcela > 0 ? formatRawToCurrency(valorParcela, 'BRL') : ''}"
+              value="${valorParcela > 0 ? formatRawToCurrency(Math.round(valorParcela * 100), 'BRL') : ''}"
               required
             >
           </div>
@@ -227,7 +227,7 @@ export function openDebtEditModal(userEmail, debtToEdit = null, onSaved) {
     if ((triggeredBy === 'total' || triggeredBy === 'numParcelas') && !userCustomizedParcela) {
       if (totalVal > 0 && parcelasTot > 0) {
         const autoParcela = Math.round((totalVal / parcelasTot) * 100) / 100;
-        inputValorParcela.value = formatRawToCurrency(autoParcela, 'BRL');
+        inputValorParcela.value = formatRawToCurrency(Math.round(autoParcela * 100), 'BRL');
       }
     } else if (triggeredBy === 'valorParcela') {
       userCustomizedParcela = true;
@@ -236,7 +236,7 @@ export function openDebtEditModal(userEmail, debtToEdit = null, onSaved) {
         const currentParcela = getNumericParcela();
         if (currentParcela > 0) {
           const autoTotal = currentParcela * parcelasTot;
-          inputTotal.value = formatRawToCurrency(autoTotal, 'BRL');
+          inputTotal.value = formatRawToCurrency(Math.round(autoTotal * 100), 'BRL');
         }
       }
     }

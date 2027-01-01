@@ -419,6 +419,23 @@ export const finance = {
 
         const mergedRec = [...uniqueRec, ...localRecOnly];
         this.setRecurring(cleanEmail, mergedRec);
+
+        // Entries still scheduled by a rule deleted on another device or by an older version
+        const rules = new Set(mergedRec.map((r) => String(r.id)));
+        const orphans = [...new Set(
+          this.getTransactions(cleanEmail)
+            .filter((t) => t.recorrenteId && t.data > todayKey() && !rules.has(String(t.recorrenteId)))
+            .map((t) => String(t.recorrenteId))
+        )];
+        if (orphans.length) {
+          const { data: deletedRules, error } = await supabase
+            .from('deleted_records')
+            .select('record_id')
+            .eq('user_email', cleanEmail)
+            .eq('table_name', 'recurring_rules')
+            .in('record_id', orphans);
+          if (!error) this.removeUpcoming(cleanEmail, deletedRules.map((d) => String(d.record_id)));
+        }
       }
     } catch (e) {
       console.warn('[Finance Sync] Exceção de sincronização:', e);
@@ -568,6 +585,7 @@ export const finance = {
           if (error) console.warn('[Transaction Insert] Erro Supabase:', error);
         }).catch((e) => console.warn('[Transaction Insert] Exceção:', e));
       }
+      return tx;
     }
   },
 
@@ -695,7 +713,18 @@ export const finance = {
     this.setRecurring(cleanEmail, list);
 
     deletions.remove(cleanEmail, 'recurring_rules', strId);
+    this.removeUpcoming(cleanEmail, [strId]);
     return list;
+  },
+
+  /** What a deleted rule had already scheduled and is not due yet leaves with it. */
+  removeUpcoming(cleanEmail, ruleIds) {
+    const gone = (t) => t.recorrenteId && ruleIds.includes(String(t.recorrenteId)) && t.data > todayKey();
+    const txs = this.getTransactions(cleanEmail);
+    const upcoming = txs.filter(gone);
+    if (!upcoming.length) return;
+    this.setTransactions(cleanEmail, txs.filter((t) => !gone(t)));
+    upcoming.forEach((t) => deletions.remove(cleanEmail, 'transactions', t.id));
   },
 
   calculateMonthKPIs(userEmail, targetMonth = curMonthKey()) {
